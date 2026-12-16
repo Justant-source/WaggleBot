@@ -343,49 +343,52 @@
   },
   "themes": {
     "tone_l": {
-      "description": "다시봄(Again Spring) Tone L — 편지지 톤 + 식물 브랜드 마크 + 진영 리본 + 캐러셀 스텝 닷. site_code=='again_spring' 전용.",
+      "description": "다시봄(Again Spring) Tone L — 블라인드 기반 흰 바탕·구분선 리스트 톤 + 식물 브랜드 마크 + 진영 리본 + 스텝 닷. site_code=='again_spring' 전용. 색·폰트 실측은 docs/_active/blind-ui-spec.md.",
       "global": {
-        "background_color": "#F5EFE6",
+        "background_color": "#FFFFFF",
         "header": {
           "height": 200,
-          "bg_color": "#FFF8F0",
-          "border_color": "#E5DED2",
+          "bg_color": "#FFFFFF",
+          "border_color": "#EEEEEE",
           "border_thickness": 2,
-          "ink_color": "#5C4030",
+          "ink_color": "#222222",
           "channel_name": "다시봄 광장",
           "title_font_size": 46
         },
         "palette": {
-          "bg": "#F5EFE6",
-          "surface": "#FFF8F0",
+          "bg": "#FFFFFF",
+          "surface": "#F8F8F8",
           "card": "#FFFFFF",
-          "border": "#E5DED2",
-          "ink": "#5C4030",
-          "ink_strong": "#3D2A1F",
-          "muted": "#A08670",
+          "border": "#D4D4D4",
+          "ink": "#222222",
+          "ink_strong": "#222222",
+          "muted": "#94969B",
           "peach": "#C9785A",
-          "sage": "#5F8F76"
+          "sage": "#5F8F76",
+          "sub": "#5F6B7C",
+          "chip_active": "#222222",
+          "chip_active_fg": "#FFFFFF"
         },
         "title_block": {
           "pad_top": 32,
           "pad_x": 90,
           "font_size": 50,
-          "color": "#5C4030",
+          "color": "#222222",
           "weight": "bold",
           "line_height": 62,
           "max_lines": 3,
           "meta": {
             "gap_top": 16,
             "font_size": 28,
-            "color": "#A08670",
+            "color": "#94969B",
             "weight": "medium",
             "sep": " · ",
             "author_fallback": "익명"
           },
           "divider": {
             "gap_top": 20,
-            "thickness": 2,
-            "color": "#E5DED2"
+            "thickness": 1,
+            "color": "#EEEEEE"
           }
         }
       },
@@ -405,7 +408,7 @@
           "meta": {
             "gap_top": 22,
             "font_size": 28,
-            "color": "#A08670"
+            "color": "#94969B"
           },
           "media": {
             "gap_top": 48,
@@ -422,25 +425,25 @@
           "title": {
             "gap_top": 20,
             "font_size": 38,
-            "color": "#A08670"
+            "color": "#94969B"
           },
           "card": {
             "gap_top": 120,
-            "radius": 28,
+            "radius": 8,
             "pad": 48,
-            "shadow": true
+            "shadow": false
           },
           "quote": {
             "font_size": 54,
             "line_height": 68,
             "font_weight": 700,
-            "color": "#5C4030",
+            "color": "#222222",
             "max_lines": 8
           },
           "image": {
             "gap_top": 40,
             "size": "1:1",
-            "radius": 20
+            "radius": 8
           }
         },
         "text_only": {
@@ -464,20 +467,20 @@
             "gap_top": 8,
             "font_size": 36,
             "count_font_weight": 700,
-            "count_color": "#5C4030",
-            "label_color": "#A08670",
+            "count_color": "#222222",
+            "label_color": "#94969B",
             "label": "추천순",
-            "divider_color": "#E5DED2",
-            "divider_thickness": 2
+            "divider_color": "#EEEEEE",
+            "divider_thickness": 1
           },
           "cards": {
             "gap_top": 30,
             "gap_between": 24,
-            "radius": 24,
+            "radius": 8,
             "bg": "#FFFFFF",
-            "border": "#E5DED2",
+            "border": "#EEEEEE",
             "border_width": 1,
-            "best_border": "#C9785A",
+            "best_border": "#222222",
             "pad_x": 28,
             "pad_y": 20,
             "max_items": 3
@@ -487,8 +490,8 @@
             "gap_right": 16,
             "author_bg": "#C9785A",
             "partner_bg": "#5F8F76",
-            "neutral_bg": "#A08670",
-            "text_color": "#FFF8F0"
+            "neutral_bg": "#94969B",
+            "text_color": "#FFFFFF"
           },
           "nickname": {
             "mosaic_cell": 12,
@@ -498,13 +501,13 @@
           "text": {
             "font_size": 36,
             "line_height": 52,
-            "color": "#5C4030",
+            "color": "#222222",
             "max_lines": 2
           },
           "footer": {
             "gap_top": 8,
             "font_size": 26,
-            "color": "#A08670"
+            "color": "#94969B"
           }
         },
         "outro": {
@@ -516,8 +519,8 @@
           "question": {
             "gap_top": 48,
             "font_size": 72,
-            "font_weight": 900,
-            "color": "#5C4030",
+            "font_weight": 700,
+            "color": "#222222",
             "max_width": 900,
             "line_height": 90
           },
@@ -525,30 +528,30 @@
             "gap_top": 40,
             "font_size": 48,
             "font_weight": 700,
-            "color": "#5C4030",
-            "underline_color": "#5F8F76",
+            "color": "#222222",
+            "underline_color": "#222222",
             "enabled": false,
             "text": ""
           },
           "input_pill": {
             "gap_top": 72,
             "height": 104,
-            "radius": 52,
+            "radius": 8,
             "bg": "#FFFFFF",
-            "border": "#E5DED2",
-            "border_width": 2,
+            "border": "#D4D4D4",
+            "border_width": 1,
             "avatar_size": 68,
-            "avatar_bg": "#5F8F76",
-            "avatar_label_color": "#FFF8F0",
+            "avatar_bg": "#5F6B7C",
+            "avatar_label_color": "#FFFFFF",
             "placeholder": "댓글 추가...",
-            "placeholder_color": "#C4B3A0",
-            "send_color": "#C9785A"
+            "placeholder_color": "#94969B",
+            "send_color": "#FB5957"
           },
           "domain": {
             "gap_top": 56,
             "font_size": 34,
             "font_weight": 700,
-            "color": "#A08670",
+            "color": "#94969B",
             "letter_spacing": 2
           }
         }
@@ -561,10 +564,10 @@
       "step_dots": {
         "gap_bottom": 80,
         "dot_size": 18,
-        "dot_inactive_color": "#E5DED2",
+        "dot_inactive_color": "#D4D4D4",
         "pill_width": 52,
         "pill_height": 18,
-        "pill_active_color": "#C9785A",
+        "pill_active_color": "#222222",
         "gap_between": 24
       }
     }

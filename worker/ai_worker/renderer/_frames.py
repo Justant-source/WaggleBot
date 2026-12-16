@@ -60,22 +60,29 @@ def _theme_name(layout: dict) -> str:
 
 
 def _title_font_file(layout: dict) -> str:
-    """제목블록(헤더 아래 제목) 폰트 — Tone L: 세리프 Medium(굵기 500), 기본: 산세리프 Bold."""
-    return "NotoSerifKR-Medium.ttf" if _theme_name(layout) == "tone_l" else "NotoSansKR-Bold.ttf"
+    """제목블록(헤더 아래 제목) 폰트 — Tone L: 산세리프 Bold(블라인드 상세 제목 700), 기본: 산세리프 Bold."""
+    return "NotoSansKR-Bold.ttf"
 
 
 def _body_font_file(layout: dict) -> str:
     """본문 낭독 폰트 — 인트로 훅·이미지 캡션·text_only·비디오 자막 공통.
 
-    Tone L: 감정이 실리는 자리는 세리프(디자인 SSOT 3.2절, 굵기 500 상한).
+    Tone L: 블라인드 기반 산세리프 Medium(세리프 제거, 2026-12-16 블라인드 UI 개편).
     기본(와글): 기존 산세리프 Bold 유지.
     """
-    return "NotoSerifKR-Medium.ttf" if _theme_name(layout) == "tone_l" else "NotoSansKR-Bold.ttf"
+    return "NotoSansKR-Medium.ttf" if _theme_name(layout) == "tone_l" else "NotoSansKR-Bold.ttf"
 
 
 def _channel_font_file(layout: dict) -> str:
     """헤더 채널명 폰트 — UI 요소라 Tone L에서도 산세리프 유지, 굵기만 Medium(500)으로 낮춘다."""
     return "NotoSansKR-Medium.ttf" if _theme_name(layout) == "tone_l" else "NotoSansKR-Bold.ttf"
+
+
+def _v2_bg(layout: dict) -> str:
+    """v2(tone_l·marketing_v2) 캔버스 바탕색 — Tone L은 layout 배경(흰색), 그 외는 기존 값 유지."""
+    if _theme_name(layout) == "tone_l":
+        return layout.get("global", {}).get("background_color", "#FFFFFF")
+    return "#EDF1E8"
 
 
 def _body_align(layout: dict) -> tuple[str, int]:
@@ -374,8 +381,8 @@ def _draw_chip(
     w = tw + pad_x * 2
     h = th + pad_y * 2
     if active:
-        fill = palette.get("sage", "#5F8F76")
-        text_color = palette.get("surface", "#FFF8F0")
+        fill = palette.get("chip_active", palette.get("sage", "#5F8F76"))
+        text_color = palette.get("chip_active_fg", palette.get("surface", "#FFF8F0"))
         outline = None
     else:
         fill = palette.get("card", "#FFFFFF")
@@ -402,6 +409,7 @@ def _draw_card(
     radius: int,
     palette: dict,
     border_color: str | None = None,
+    with_shadow: bool = True,
 ) -> Image.Image:
     """흰 카드(배경+보더+옅은 그림자)를 img 위에 합성해 반환한다."""
     if img.mode != "RGBA":
@@ -421,7 +429,8 @@ def _draw_card(
             fill=(60, 45, 25, 60),
         )
     shadow = shadow.filter(ImageFilter.GaussianBlur(radius=14))
-    img.alpha_composite(shadow, (x - shadow_pad, y - shadow_pad))
+    if with_shadow:
+        img.alpha_composite(shadow, (x - shadow_pad, y - shadow_pad))
 
     draw = ImageDraw.Draw(img)
     card_bg = palette.get("card", "#FFFFFF")
@@ -1109,7 +1118,7 @@ def _render_intro_frame_v2(
     card_pad = card_cfg.get("pad", 44)
     card_radius = card_cfg.get("radius", 28)
 
-    img = Image.new("RGB", (cw, ch), "#EDF1E8")
+    img = Image.new("RGB", (cw, ch), _v2_bg(layout))
     draw = ImageDraw.Draw(img)
 
     # 훅 — 세이프존(상단 12%) 아래에서 시작
@@ -1132,7 +1141,7 @@ def _render_intro_frame_v2(
     t_lh = int(t_fs * 1.25)
     hook_color = palette.get("ink_strong", "#3D2A1F")
     if hook_alpha < 0.999:
-        hook_color = _blend_over_bg(hook_color, "#EDF1E8", hook_alpha)
+        hook_color = _blend_over_bg(hook_color, _v2_bg(layout), hook_alpha)
     y = safe_top
     for line in t_lines:
         draw.text((pad_x, y), line, font=t_font, fill=hook_color)
@@ -1297,7 +1306,7 @@ def _render_image_text_frame(
         image_cfg = sc.get("image", {})
 
         # v2: 새로운 크림 배경 캔버스 (헤더 제거, 앱 크롬 제거)
-        img = Image.new("RGB", (cw, ch), "#EDF1E8")
+        img = Image.new("RGB", (cw, ch), _v2_bg(layout))
 
         card_x = pad_x
         card_w = cw - 2 * pad_x
@@ -1327,7 +1336,8 @@ def _render_image_text_frame(
             card_h = max_card_h
             img_size = max(200, card_h - card_pad - len(q_lines) * q_lh - img_gap - card_pad)
 
-        img = _draw_card(img, card_x, card_y, card_w, card_h, card_radius, palette)
+        img = _draw_card(img, card_x, card_y, card_w, card_h, card_radius, palette,
+                         with_shadow=_theme_name(layout) != "tone_l")
         draw = ImageDraw.Draw(img)
 
         ty = card_y + card_pad
@@ -1419,7 +1429,7 @@ def _render_text_only_frame(
 
     if is_v2:
         # v2: 새로운 크림 배경 캔버스 (헤더 제거, 앱 크롬 제거)
-        img = Image.new("RGB", (cw, ch), "#EDF1E8")
+        img = Image.new("RGB", (cw, ch), _v2_bg(layout))
         draw = ImageDraw.Draw(img)
 
         palette = layout["global"].get("palette", {})
@@ -1554,7 +1564,7 @@ def _render_outro_frame(
 
     if is_v2:
         # v2: 새로운 크림 배경 캔버스 (헤더 제거, 앱 크롬 제거)
-        img = Image.new("RGB", (cw, ch), "#EDF1E8")
+        img = Image.new("RGB", (cw, ch), _v2_bg(layout))
         draw = ImageDraw.Draw(img)
 
         palette = g.get("palette", {})
@@ -1953,7 +1963,7 @@ def _render_comments_frame(
         visible = items if reveal_count is None else items[:reveal_count]
 
         # v2: 새로운 크림 배경 캔버스 (헤더 제거, 앱 크롬 제거)
-        img = Image.new("RGB", (cw, ch), "#EDF1E8")
+        img = Image.new("RGB", (cw, ch), _v2_bg(layout))
         draw = ImageDraw.Draw(img)
 
         sort_fs = sort_cfg.get("font_size", 36)
@@ -1966,7 +1976,7 @@ def _render_comments_frame(
         prefix_w = int(_font_w(sort_font, "댓글 "))
         count_font = _load_font(font_dir, "NotoSansKR-Bold.ttf", sort_fs)
         draw.text((pad_x + prefix_w, y), str(len(items)), font=count_font,
-                  fill=palette.get("peach", "#C9785A"))
+                  fill=palette.get("ink_strong", "#222222"))
         label = str(sort_cfg.get("label", "추천순")).replace("▾", "").replace("▼", "").strip() or "추천순"
         label_color = sort_cfg.get("label_color", "#A08670")
         chevron_size = max(10, sort_fs // 3)
@@ -2052,7 +2062,8 @@ def _render_comments_frame(
             card_h = card_pad_y + max(av_d, nick_fs + 10) + 10 + len(text_lines) * text_lh + 10 + int(footer_cfg.get("font_size", 26) * 1.4) + card_pad_y
 
             border_color = cards_cfg.get("best_border", "#C9785A") if is_best else cards_cfg.get("border", "#E5DED2")
-            img = _draw_card(img, pad_x, y, card_w, card_h, cards_cfg.get("radius", 24), palette, border_color)
+            img = _draw_card(img, pad_x, y, card_w, card_h, cards_cfg.get("radius", 24), palette, border_color,
+                             with_shadow=_theme_name(layout) != "tone_l")
             draw = ImageDraw.Draw(img)
 
             av_bg = {"author": avatar_cfg.get("author_bg", "#C9785A"),
@@ -2079,10 +2090,10 @@ def _render_comments_frame(
                 badge_x = tx + mosaic_w + 12
                 badge_y = ny + max(0, (nick_fs - badge_h) // 2)
                 draw.rounded_rectangle([(badge_x, badge_y), (badge_x + badge_w, badge_y + badge_h)],
-                                       radius=8, fill=palette.get("peach", "#C9785A"))
+                                       radius=8, fill=palette.get("ink_strong", "#222222"))
                 bw = int(_font_w(badge_font, "BEST"))
                 draw.text((badge_x + (badge_w - bw) // 2, badge_y + (badge_h - 22) // 2 - 2),
-                          "BEST", font=badge_font, fill="#FFF8F0")
+                          "BEST", font=badge_font, fill="#FFFFFF")
 
             ty = ny + nick_fs + nick_cfg.get("gap_bottom", 4) + 6
             for line in text_lines:

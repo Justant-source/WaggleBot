@@ -45,7 +45,7 @@ LARGE_SCALE_V2 = 0.60
 SMALL_SCALE_V2 = 0.35
 
 SMALL_MARGIN_XY = (40, 40)  # bottom-right inset from frame edges
-DEFAULT_INK = "#5C4030"
+DEFAULT_INK = "#222222"
 DEFAULT_FONT_SIZE = 80
 # Right/left inset for multi-line caption extension.
 # Layout pad owns the visible margin; wrap inset only covers measure error.
@@ -62,7 +62,7 @@ BOLD_FONT_CANDIDATES = (
 COLOR_AUTHOR = "#E89A72"  # peach_author
 COLOR_PARTNER = "#6FB08A"  # sage_partner
 COLOR_NEUTRAL = "#B8A68A"  # 중립 회색 (새로 정의)
-COLOR_INK = "#5C4030"  # 텍스트색
+COLOR_INK = "#222222"  # 텍스트색 (블라인드 ink)
 
 
 def _candidate_asset_roots() -> list[Path]:
@@ -304,7 +304,7 @@ def _draw_rounded_rect(
     draw: ImageDraw.ImageDraw,
     xy: list[int] | tuple[int, int, int, int],
     fill: str,
-    outline: str = "#5C4030",
+    outline: str = "#222222",
     width: int = 3,
     radius: int = 20,
 ) -> None:
@@ -435,7 +435,7 @@ def composite_caption(
             return extended
         else:
             # fast: 기존 크림색 배경
-            cream = (255, 248, 240, 255)  # #FFF8F0
+            cream = (255, 255, 255, 255)  # #FFFFFF (블라인드 바탕)
             extended = Image.new(
                 "RGBA",
                 (
