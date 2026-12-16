@@ -238,7 +238,7 @@ def _draw_down_chevron(
 
 
 
-def _flatten_rgba(img: Image.Image, bg: str = "#FFF8F0") -> Image.Image:
+def _flatten_rgba(img: Image.Image, bg: str = "#F4F4F4") -> Image.Image:
     """RGBA(투명) → RGB. 투명 영역을 크림으로 채워 검정 배경 오염을 막는다."""
     if img.mode == "RGBA":
         base = Image.new("RGB", img.size, bg)
@@ -300,21 +300,21 @@ def _draw_sprout_mark(draw, cx, cy, size, palette):
     ly_off_top = int(size * -0.12)
     draw.ellipse([(cx - lx_off - leaf_w // 2, cy + ly_off_top - leaf_h // 2),
                   (cx - lx_off + leaf_w // 2, cy + ly_off_top + leaf_h // 2)],
-                 fill=palette.get("peach", "#C9785A"))
+                 fill=palette.get("peach", "#D9480F"))
     rx_off = int(size * 0.15)
     ry_off_top = int(size * -0.12)
     draw.ellipse([(cx + rx_off - leaf_w // 2, cy + ry_off_top - leaf_h // 2),
                   (cx + rx_off + leaf_w // 2, cy + ry_off_top + leaf_h // 2)],
-                 fill=palette.get("sage", "#5F8F76"))
+                 fill=palette.get("sage", "#0B7A4B"))
     stem_x = cx
     stem_y_top = cy + int(size * 0.15)
     stem_y_bot = cy + int(size * 0.35)
     draw.rectangle([(stem_x - 1, stem_y_top), (stem_x + 1, stem_y_bot)],
-                   fill=palette.get("muted", "#A08670"))
+                   fill=palette.get("muted", "#767676"))
     seed_r = int(size * 0.04)
     seed_y = stem_y_bot + int(size * 0.06)
     draw.ellipse([(stem_x - seed_r, seed_y - seed_r), (stem_x + seed_r, seed_y + seed_r)],
-                 fill=palette.get("ink", "#5C4030"))
+                 fill=palette.get("ink", "#1A1A1A"))
 
 
 def _draw_step_dots(draw, canvas_w, stage, layout):
@@ -324,8 +324,8 @@ def _draw_step_dots(draw, canvas_w, stage, layout):
     pill_w = cfg.get("pill_width", 52)
     pill_h = cfg.get("pill_height", 18)
     gap = cfg.get("gap_between", 24)
-    inactive_c = cfg.get("dot_inactive_color", "#E5DED2")
-    active_c = cfg.get("pill_active_color", "#C9785A")
+    inactive_c = cfg.get("dot_inactive_color", "#EBEBEB")
+    active_c = cfg.get("pill_active_color", "#D9480F")
     canvas_h = layout.get("canvas", {}).get("height", 1920)
     ribbon_h = layout.get("themes", {}).get("tone_l", {}).get("ribbon", {}).get("height", 22)
     dots_y = canvas_h - ribbon_h - cfg.get("gap_bottom", 80)
@@ -353,8 +353,8 @@ def _draw_ribbon(draw, canvas_w, canvas_h, layout):
     """하단 리본 — 좌 peach, 우 sage."""
     cfg = layout.get("themes", {}).get("tone_l", {}).get("ribbon", {})
     ribbon_h = cfg.get("height", 22)
-    left_c = cfg.get("left_color", "#C9785A")
-    right_c = cfg.get("right_color", "#5F8F76")
+    left_c = cfg.get("left_color", "#D9480F")
+    right_c = cfg.get("right_color", "#0B7A4B")
     mid_x = canvas_w // 2
     ribbon_y = canvas_h - ribbon_h
     draw.rectangle([(0, ribbon_y), (mid_x, canvas_h)], fill=left_c)
@@ -381,13 +381,13 @@ def _draw_chip(
     w = tw + pad_x * 2
     h = th + pad_y * 2
     if active:
-        fill = palette.get("chip_active", palette.get("sage", "#5F8F76"))
-        text_color = palette.get("chip_active_fg", palette.get("surface", "#FFF8F0"))
+        fill = palette.get("chip_active", palette.get("sage", "#0B7A4B"))
+        text_color = palette.get("chip_active_fg", palette.get("surface", "#F4F4F4"))
         outline = None
     else:
         fill = palette.get("card", "#FFFFFF")
-        text_color = palette.get("muted", "#A08670")
-        outline = palette.get("border", "#E5DED2")
+        text_color = palette.get("muted", "#767676")
+        outline = palette.get("border", "#EBEBEB")
     try:
         if outline:
             draw.rounded_rectangle([(x, y), (x + w, y + h)], radius=h // 2,
@@ -434,7 +434,7 @@ def _draw_card(
 
     draw = ImageDraw.Draw(img)
     card_bg = palette.get("card", "#FFFFFF")
-    card_border = border_color or palette.get("border", "#E5DED2")
+    card_border = border_color or palette.get("border", "#EBEBEB")
     try:
         draw.rounded_rectangle([(x, y), (x + w, y + h)], radius=radius,
                                fill=card_bg, outline=card_border, width=2)
@@ -734,13 +734,13 @@ def _draw_title_block(
 
     meta_gap: int = meta_cfg.get("gap_top", 16)
     meta_fs: int = meta_cfg.get("font_size", 28)
-    meta_color: str = meta_cfg.get("color", "#9C9C9C")
+    meta_color: str = meta_cfg.get("color", "#767676")
     sep: str = meta_cfg.get("sep", " │ ")
     author_fallback: str = meta_cfg.get("author_fallback", "와글")
 
     divider_gap: int = divider_cfg.get("gap_top", 20)
     divider_th: int = divider_cfg.get("thickness", 2)
-    divider_color: str = divider_cfg.get("color", "#E7E7E7")
+    divider_color: str = divider_cfg.get("color", "#EBEBEB")
 
     content_gap: int = g.get("content", {}).get("gap_top", 28)
 
@@ -900,7 +900,7 @@ def _draw_intro_topblock(
     ty = chips_bottom + title_cfg.get("gap_top", 36)
     if draw is not None:
         for line in wrapped[:n_lines]:
-            draw.text((pad_x, ty), line, font=title_font, fill=palette.get("ink", "#5C4030"))
+            draw.text((pad_x, ty), line, font=title_font, fill=palette.get("ink", "#1A1A1A"))
             ty += title_lh
     else:
         ty += n_lines * title_lh
@@ -921,7 +921,7 @@ def _draw_intro_topblock(
         if v and v != "0":
             parts.append(f"조회 {v}")
         meta_text = " · ".join(parts)
-        draw.text((pad_x, my), meta_text, font=meta_font, fill=meta_cfg.get("color", "#A08670"))
+        draw.text((pad_x, my), meta_text, font=meta_font, fill=meta_cfg.get("color", "#767676"))
 
     return int(my + int(meta_fs * 1.35))
 
@@ -1010,7 +1010,7 @@ def _create_breadcrumb_frame(
         parts.append(t)
     meta_text = " · ".join(parts)
     ty_meta = y + 8
-    draw.text((cx + 14, ty_meta), meta_text, font=meta_font, fill=palette.get("muted", "#A08670"))
+    draw.text((cx + 14, ty_meta), meta_text, font=meta_font, fill=palette.get("muted", "#767676"))
 
     bc_bottom = y + int(bc_fs * 1.3) + 20
 
@@ -1020,7 +1020,7 @@ def _create_breadcrumb_frame(
         max_w = cw - 2 * pad_x
         line = _truncate(title, 26)
         ty = bc_bottom + title_cfg.get("gap_top", 20)
-        draw.text((pad_x, ty), line, font=t_font, fill=title_cfg.get("color", "#A08670"))
+        draw.text((pad_x, ty), line, font=t_font, fill=title_cfg.get("color", "#767676"))
 
     return base
 
@@ -1343,7 +1343,7 @@ def _render_image_text_frame(
         ty = card_y + card_pad
         for line in q_lines:
             draw.text((card_x + card_pad, ty), line, font=q_font,
-                      fill=quote_cfg.get("color", "#5C4030"))
+                      fill=quote_cfg.get("color", "#1A1A1A"))
             ty += q_lh
 
         if img_pil is not None:
@@ -1449,7 +1449,7 @@ def _render_text_only_frame(
         for entry_i, entry in enumerate(text_history):
             # 등장(문장 추가) 단위로 색 구분 — 한 등장이 길면 여러 시각 줄로 wrap
             is_current = entry_i == last_idx
-            text_color = palette.get("ink", "#5C4030") if is_current else palette.get("muted", "#A08670")
+            text_color = palette.get("ink", "#1A1A1A") if is_current else palette.get("muted", "#767676")
             lines = entry.get("lines", [])
             for line_text in lines:
                 draw.text((pad_x, y), line_text, font=font, fill=text_color)
@@ -1587,7 +1587,7 @@ def _render_outro_frame(
         question = overlay_text.strip() or "여러분이라면 어떻게 하셨을까요?"
         q_lines = _wrap_korean(question, q_font, q_cfg.get("max_width", 900))
         q_y = y + q_cfg.get("gap_top", 48)
-        _draw_centered_text(draw, q_lines, q_font, q_y, q_lh, q_cfg.get("color", "#5C4030"), cw)
+        _draw_centered_text(draw, q_lines, q_font, q_y, q_lh, q_cfg.get("color", "#1A1A1A"), cw)
         y = q_y + len(q_lines) * q_lh
 
         # CTA 문구("댓글로 여러분의 생각을 남겨주세요" 등) — enabled=false면 완전 생략
@@ -1599,7 +1599,7 @@ def _render_outro_frame(
                 cta_lines = _wrap_korean(cta_text, cta_font, 900)
                 cta_y = y + cta_cfg.get("gap_top", 40)
                 _draw_centered_text(draw, cta_lines, cta_font, cta_y, int(cta_fs * 1.4),
-                                    cta_cfg.get("color", "#5C4030"), cw)
+                                    cta_cfg.get("color", "#1A1A1A"), cw)
                 y = cta_y + len(cta_lines) * int(cta_fs * 1.4)
 
         box_w = pill_cfg.get("width", 860)
@@ -1610,7 +1610,7 @@ def _render_outro_frame(
         try:
             draw.rounded_rectangle([(box_x, box_y), (box_x + box_w, box_y + box_h)],
                                    radius=box_r, fill=pill_cfg.get("bg", "#FFFFFF"),
-                                   outline=pill_cfg.get("border", "#E5DED2"),
+                                   outline=pill_cfg.get("border", "#EBEBEB"),
                                    width=pill_cfg.get("border_width", 2))
         except TypeError:
             draw.rounded_rectangle([(box_x, box_y), (box_x + box_w, box_y + box_h)],
@@ -1620,10 +1620,10 @@ def _render_outro_frame(
         av_x0 = box_x + av_margin + 8
         av_y0 = box_y + av_margin
         draw.ellipse([(av_x0, av_y0), (av_x0 + av_size, av_y0 + av_size)],
-                     fill=pill_cfg.get("avatar_bg", "#5F8F76"))
+                     fill=pill_cfg.get("avatar_bg", "#0B7A4B"))
         av_font = _load_font(font_dir, "NotoSansKR-Bold.ttf", int(av_size * 0.42))
         draw.text((av_x0 + (av_size - int(_font_w(av_font, "나"))) // 2, av_y0 + int(av_size * 0.24)),
-                  "나", font=av_font, fill=pill_cfg.get("avatar_label_color", "#FFF8F0"))
+                  "나", font=av_font, fill=pill_cfg.get("avatar_label_color", "#F4F4F4"))
         ph_font = _load_font(font_dir, "NotoSansKR-Regular.ttf", int(box_h * 0.3))
         draw.text((av_x0 + av_size + 20, box_y + (box_h - int(box_h * 0.3)) // 2 - 2),
                   pill_cfg.get("placeholder", "댓글 추가..."), font=ph_font,
@@ -1632,7 +1632,7 @@ def _render_outro_frame(
         arr_cx = box_x + box_w - av_margin - arr_r - 8
         arr_cy = box_y + box_h // 2
         draw.polygon([(arr_cx - arr_r, arr_cy - arr_r), (arr_cx - arr_r, arr_cy + arr_r),
-                     (arr_cx + arr_r, arr_cy)], fill=pill_cfg.get("send_color", "#C9785A"))
+                     (arr_cx + arr_r, arr_cy)], fill=pill_cfg.get("send_color", "#D9480F"))
         y = box_y + box_h
 
         # 2026-09-04: vote_fill SFX 이벤트(director.py 아웃트로 씬)는 있는데 실제로
@@ -1650,18 +1650,18 @@ def _render_outro_frame(
             total = ratio_a + ratio_b
             split_x = bar_x + int(bar_w * ratio_a / total)
             draw.rounded_rectangle([(bar_x, bar_y), (bar_x + bar_w, bar_y + bar_h)],
-                                   radius=bar_h // 2, fill=palette.get("sage", "#5F8F76"))
+                                   radius=bar_h // 2, fill=palette.get("sage", "#0B7A4B"))
             if split_x > bar_x:
                 draw.rounded_rectangle([(bar_x, bar_y), (max(split_x, bar_x + bar_h), bar_y + bar_h)],
-                                       radius=bar_h // 2, fill=palette.get("peach", "#C9785A"))
+                                       radius=bar_h // 2, fill=palette.get("peach", "#D9480F"))
             label_font = _load_font(font_dir, "NotoSansKR-Regular.ttf", 28)
             label_y = bar_y + bar_h + 12
             draw.text((bar_x, label_y), f"작성자 {ratio_a}%", font=label_font,
-                      fill=palette.get("peach", "#C9785A"))
+                      fill=palette.get("peach", "#D9480F"))
             b_text = f"상대방 {ratio_b}%"
             b_w = int(_font_w(label_font, b_text))
             draw.text((bar_x + bar_w - b_w, label_y), b_text, font=label_font,
-                      fill=palette.get("sage", "#5F8F76"))
+                      fill=palette.get("sage", "#0B7A4B"))
             y = label_y + 40
 
         dom_fs = domain_cfg.get("font_size", 34)
@@ -1669,7 +1669,7 @@ def _render_outro_frame(
         dom_text = "againspring.net"
         dom_x = (cw - int(_font_w(dom_font, dom_text))) // 2
         dom_y = y + domain_cfg.get("gap_top", 56)
-        draw.text((dom_x, dom_y), dom_text, font=dom_font, fill=domain_cfg.get("color", "#A08670"))
+        draw.text((dom_x, dom_y), dom_text, font=dom_font, fill=domain_cfg.get("color", "#767676"))
 
         _draw_ribbon(draw, cw, ch, layout)
         img.save(str(out_path), "PNG")
@@ -1757,7 +1757,7 @@ def _render_outro_frame(
     if sub_cfg.get("enabled", True):
         sub_text: str = sub_cfg.get("text", "생각을 댓글로 남겨주세요")
         sub_fs: int = sub_cfg.get("font_size", 36)
-        sub_color: str = sub_cfg.get("color", "#7A7A7A")
+        sub_color: str = sub_cfg.get("color", "#767676")
         sub_gap: int = sub_cfg.get("gap_top", 40)
 
         sub_font = _load_font(font_dir, "NotoSansKR-Medium.ttf", sub_fs)
@@ -1769,12 +1769,12 @@ def _render_outro_frame(
     # ── 댓글 입력창 목업 ──────────────────────────────────────────────────
     box_w: int = box_cfg.get("width", 860)
     box_h: int = box_cfg.get("height", 88)
-    box_bg: str = box_cfg.get("bg", "#F2F2F2")
-    box_border: str = box_cfg.get("border", "#E7E7E7")
+    box_bg: str = box_cfg.get("bg", "#F4F4F4")
+    box_border: str = box_cfg.get("border", "#EBEBEB")
     av_label: str = box_cfg.get("avatar_label", "나")
     av_size: int = box_cfg.get("avatar_size", 64)
     placeholder: str = box_cfg.get("placeholder", "댓글 추가...")
-    ph_color: str = box_cfg.get("placeholder_color", "#9C9C9C")
+    ph_color: str = box_cfg.get("placeholder_color", "#767676")
     box_gap: int = box_cfg.get("gap_top", 56)
     av_bg: str = box_cfg.get("avatar_bg", hdr_bg)
     av_fg: str = box_cfg.get("avatar_fg", hdr_ink)
@@ -1838,7 +1838,7 @@ def _render_outro_frame(
     if cta_cfg.get("enabled", True):
         cta_text: str = cta_cfg.get("text", "↓ 댓글 창에서 의견 나눠요")
         cta_fs: int = cta_cfg.get("font_size", 30)
-        cta_color: str = cta_cfg.get("color", "#7A7A7A")
+        cta_color: str = cta_cfg.get("color", "#767676")
         cta_gap: int = cta_cfg.get("gap_top", 36)
 
         cta_font = _load_font(font_dir, "NotoSansKR-Medium.ttf", cta_fs)
@@ -1972,13 +1972,13 @@ def _render_comments_frame(
         # 세이프존: 상단 12%부터 시작
         safe_top = int(ch * 0.12)
         y = safe_top + sort_cfg.get("gap_top", 8)
-        draw.text((pad_x, y), "댓글 ", font=sort_font, fill=sort_cfg.get("count_color", "#5C4030"))
+        draw.text((pad_x, y), "댓글 ", font=sort_font, fill=sort_cfg.get("count_color", "#1A1A1A"))
         prefix_w = int(_font_w(sort_font, "댓글 "))
         count_font = _load_font(font_dir, "NotoSansKR-Bold.ttf", sort_fs)
         draw.text((pad_x + prefix_w, y), str(len(items)), font=count_font,
-                  fill=palette.get("ink_strong", "#222222"))
+                  fill=palette.get("ink_strong", "#1A1A1A"))
         label = str(sort_cfg.get("label", "추천순")).replace("▾", "").replace("▼", "").strip() or "추천순"
-        label_color = sort_cfg.get("label_color", "#A08670")
+        label_color = sort_cfg.get("label_color", "#767676")
         chevron_size = max(10, sort_fs // 3)
         lbl_w = int(_font_w(label_font, label))
         label_x = cw - pad_x - lbl_w - chevron_size - 10
@@ -1991,7 +1991,7 @@ def _render_comments_frame(
             color=label_color,
         )
         y += int(sort_fs * 1.5)
-        divider_color = sort_cfg.get("divider_color", "#E5DED2")
+        divider_color = sort_cfg.get("divider_color", "#EBEBEB")
         draw.rectangle([(pad_x, y), (cw - pad_x, y + sort_cfg.get("divider_thickness", 2))],
                        fill=divider_color)
         y += cards_cfg.get("gap_top", 30)
@@ -2061,19 +2061,19 @@ def _render_comments_frame(
                 text_lines[-1] = text_lines[-1].rstrip() + _ELLIPSIS
             card_h = card_pad_y + max(av_d, nick_fs + 10) + 10 + len(text_lines) * text_lh + 10 + int(footer_cfg.get("font_size", 26) * 1.4) + card_pad_y
 
-            border_color = cards_cfg.get("best_border", "#C9785A") if is_best else cards_cfg.get("border", "#E5DED2")
+            border_color = cards_cfg.get("best_border", "#D9480F") if is_best else cards_cfg.get("border", "#EBEBEB")
             img = _draw_card(img, pad_x, y, card_w, card_h, cards_cfg.get("radius", 24), palette, border_color,
                              with_shadow=_theme_name(layout) != "tone_l")
             draw = ImageDraw.Draw(img)
 
-            av_bg = {"author": avatar_cfg.get("author_bg", "#C9785A"),
-                     "partner": avatar_cfg.get("partner_bg", "#5F8F76")}.get(side, avatar_cfg.get("neutral_bg", "#A08670"))
+            av_bg = {"author": avatar_cfg.get("author_bg", "#D9480F"),
+                     "partner": avatar_cfg.get("partner_bg", "#0B7A4B")}.get(side, avatar_cfg.get("neutral_bg", "#767676"))
             av_x, av_y = pad_x + card_pad_x, y + card_pad_y
             draw.ellipse([(av_x, av_y), (av_x + av_d, av_y + av_d)], fill=av_bg)
             initial = author[0] if author else "익"
             init_font = _load_font(font_dir, "NotoSansKR-Bold.ttf", int(av_d * 0.4))
             draw.text((av_x + (av_d - int(_font_w(init_font, initial))) // 2, av_y + int(av_d * 0.22)),
-                      initial, font=init_font, fill=avatar_cfg.get("text_color", "#FFF8F0"))
+                      initial, font=init_font, fill=avatar_cfg.get("text_color", "#F4F4F4"))
 
             tx = av_x + av_d + avatar_cfg.get("gap_right", 16)
             ny = y + card_pad_y
@@ -2090,18 +2090,18 @@ def _render_comments_frame(
                 badge_x = tx + mosaic_w + 12
                 badge_y = ny + max(0, (nick_fs - badge_h) // 2)
                 draw.rounded_rectangle([(badge_x, badge_y), (badge_x + badge_w, badge_y + badge_h)],
-                                       radius=8, fill=palette.get("ink_strong", "#222222"))
+                                       radius=8, fill=palette.get("ink_strong", "#1A1A1A"))
                 bw = int(_font_w(badge_font, "BEST"))
                 draw.text((badge_x + (badge_w - bw) // 2, badge_y + (badge_h - 22) // 2 - 2),
                           "BEST", font=badge_font, fill="#FFFFFF")
 
             ty = ny + nick_fs + nick_cfg.get("gap_bottom", 4) + 6
             for line in text_lines:
-                draw.text((tx, ty), line, font=text_font, fill=text_cfg.get("color", "#5C4030"))
+                draw.text((tx, ty), line, font=text_font, fill=text_cfg.get("color", "#1A1A1A"))
                 ty += text_lh
             foot_text = f"공감 {likes} · {_relative_time(item.get('created_at'))}".rstrip(" ·")
             draw.text((tx, ty + footer_cfg.get("gap_top", 8)), foot_text, font=footer_font,
-                      fill=footer_cfg.get("color", "#A08670"))
+                      fill=footer_cfg.get("color", "#767676"))
 
             y += card_h + _v2_gap
 
@@ -2151,8 +2151,8 @@ def _render_comments_frame(
     footer_lh: int = int(footer_fs * 1.35)
     nick_color: str = row_cfg.get("nick_color", "#161616")
     text_color: str = row_cfg.get("text_color", "#161616")
-    footer_color: str = row_cfg.get("footer_color", "#9C9C9C")
-    divider_color: str = row_cfg.get("divider", "#E7E7E7")
+    footer_color: str = row_cfg.get("footer_color", "#767676")
+    divider_color: str = row_cfg.get("divider", "#EBEBEB")
     divider_th: int = max(1, int(row_cfg.get("divider_thickness", 1)))
     row_pad_top: int = row_cfg.get("row_pad_top", 28)
     row_pad_bot: int = row_cfg.get("row_pad_bot", 28)
@@ -2180,7 +2180,7 @@ def _render_comments_frame(
     sort_pad_top: int = sort_cfg.get("pad_top", 36)
     sort_pad_x: int = sort_cfg.get("pad_x", 44)
     count_color: str = sort_cfg.get("count_color", "#161616")
-    label_color: str = sort_cfg.get("label_color", "#9C9C9C")
+    label_color: str = sort_cfg.get("label_color", "#767676")
     sort_label: str = sort_cfg.get("label", "추천순 ▾")
     sort_divider_color: str = sort_cfg.get("divider_color", divider_color)
 
@@ -2423,7 +2423,7 @@ def _render_chat_frame(
     font_size: int = int(sc.get("font_size", 36))
     line_h: int    = int(sc.get("line_height", 50))
     name_fs: int   = int(sc.get("name_font_size", 27))
-    name_color: str = sc.get("name_color", "#9C9C9C")
+    name_color: str = sc.get("name_color", "#767676")
     av_d: int      = int(sc.get("avatar_d", 54))
     av_gap: int    = int(sc.get("avatar_gap", 14))
     msg_gap: int   = int(sc.get("msg_gap", 10))
@@ -2436,7 +2436,7 @@ def _render_chat_frame(
     mine_px: int   = int(bubble_mine_cfg.get("pad_x", 26))
     mine_py: int   = int(bubble_mine_cfg.get("pad_y", 16))
 
-    other_bg: str  = bubble_other_cfg.get("bg", "#F2F2F2")
+    other_bg: str  = bubble_other_cfg.get("bg", "#F4F4F4")
     other_fg: str  = bubble_other_cfg.get("text_color", "#1A1A1A")
     other_r: int   = int(bubble_other_cfg.get("radius", 18))
     other_mw: int  = int(bubble_other_cfg.get("max_width", 620))

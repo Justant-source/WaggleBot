@@ -167,5 +167,5 @@ tone_v2:
       label_font_size: 32          # "A 60% : B 40%" 폰트
       pct_font_size: 28            # 백분율 숫자
       gap_top: 60                  # 투표 바 상단 여백
-      color_author: "#C9785A"      # 작성자 A 색상 (피치)
-      color_partner: "#5F8F76"     # 상대방 B 색상 (세이지)
+      color_author: "#D9480F"      # 작성자 A 색상 (피치)
+      color_partner: "#0B7A4B"     # 상대방 B 색상 (세이지)

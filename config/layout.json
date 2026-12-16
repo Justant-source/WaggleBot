@@ -349,38 +349,38 @@
         "header": {
           "height": 200,
           "bg_color": "#FFFFFF",
-          "border_color": "#EEEEEE",
+          "border_color": "#EBEBEB",
           "border_thickness": 2,
-          "ink_color": "#222222",
+          "ink_color": "#1A1A1A",
           "channel_name": "다시봄 광장",
           "title_font_size": 46
         },
         "palette": {
           "bg": "#FFFFFF",
-          "surface": "#F8F8F8",
+          "surface": "#F4F4F4",
           "card": "#FFFFFF",
-          "border": "#D4D4D4",
-          "ink": "#222222",
-          "ink_strong": "#222222",
-          "muted": "#94969B",
-          "peach": "#C9785A",
-          "sage": "#5F8F76",
-          "sub": "#5F6B7C",
-          "chip_active": "#222222",
+          "border": "#EBEBEB",
+          "ink": "#1A1A1A",
+          "ink_strong": "#1A1A1A",
+          "muted": "#767676",
+          "peach": "#D9480F",
+          "sage": "#0B7A4B",
+          "sub": "#767676",
+          "chip_active": "#1A1A1A",
           "chip_active_fg": "#FFFFFF"
         },
         "title_block": {
           "pad_top": 32,
           "pad_x": 90,
           "font_size": 50,
-          "color": "#222222",
+          "color": "#1A1A1A",
           "weight": "bold",
           "line_height": 62,
           "max_lines": 3,
           "meta": {
             "gap_top": 16,
             "font_size": 28,
-            "color": "#94969B",
+            "color": "#767676",
             "weight": "medium",
             "sep": " · ",
             "author_fallback": "익명"
@@ -388,7 +388,7 @@
           "divider": {
             "gap_top": 20,
             "thickness": 1,
-            "color": "#EEEEEE"
+            "color": "#EBEBEB"
           }
         }
       },
@@ -408,7 +408,7 @@
           "meta": {
             "gap_top": 22,
             "font_size": 28,
-            "color": "#94969B"
+            "color": "#767676"
           },
           "media": {
             "gap_top": 48,
@@ -425,7 +425,7 @@
           "title": {
             "gap_top": 20,
             "font_size": 38,
-            "color": "#94969B"
+            "color": "#767676"
           },
           "card": {
             "gap_top": 120,
@@ -437,7 +437,7 @@
             "font_size": 54,
             "line_height": 68,
             "font_weight": 700,
-            "color": "#222222",
+            "color": "#1A1A1A",
             "max_lines": 8
           },
           "image": {
@@ -467,10 +467,10 @@
             "gap_top": 8,
             "font_size": 36,
             "count_font_weight": 700,
-            "count_color": "#222222",
-            "label_color": "#94969B",
+            "count_color": "#1A1A1A",
+            "label_color": "#767676",
             "label": "추천순",
-            "divider_color": "#EEEEEE",
+            "divider_color": "#EBEBEB",
             "divider_thickness": 1
           },
           "cards": {
@@ -478,9 +478,9 @@
             "gap_between": 24,
             "radius": 8,
             "bg": "#FFFFFF",
-            "border": "#EEEEEE",
+            "border": "#EBEBEB",
             "border_width": 1,
-            "best_border": "#222222",
+            "best_border": "#1A1A1A",
             "pad_x": 28,
             "pad_y": 20,
             "max_items": 3
@@ -488,9 +488,9 @@
           "avatar": {
             "size": 72,
             "gap_right": 16,
-            "author_bg": "#C9785A",
-            "partner_bg": "#5F8F76",
-            "neutral_bg": "#94969B",
+            "author_bg": "#D9480F",
+            "partner_bg": "#0B7A4B",
+            "neutral_bg": "#767676",
             "text_color": "#FFFFFF"
           },
           "nickname": {
@@ -501,13 +501,13 @@
           "text": {
             "font_size": 36,
             "line_height": 52,
-            "color": "#222222",
+            "color": "#1A1A1A",
             "max_lines": 2
           },
           "footer": {
             "gap_top": 8,
             "font_size": 26,
-            "color": "#94969B"
+            "color": "#767676"
           }
         },
         "outro": {
@@ -520,7 +520,7 @@
             "gap_top": 48,
             "font_size": 72,
             "font_weight": 700,
-            "color": "#222222",
+            "color": "#1A1A1A",
             "max_width": 900,
             "line_height": 90
           },
@@ -528,8 +528,8 @@
             "gap_top": 40,
             "font_size": 48,
             "font_weight": 700,
-            "color": "#222222",
-            "underline_color": "#222222",
+            "color": "#1A1A1A",
+            "underline_color": "#1A1A1A",
             "enabled": false,
             "text": ""
           },
@@ -538,36 +538,36 @@
             "height": 104,
             "radius": 8,
             "bg": "#FFFFFF",
-            "border": "#D4D4D4",
+            "border": "#EBEBEB",
             "border_width": 1,
             "avatar_size": 68,
-            "avatar_bg": "#5F6B7C",
+            "avatar_bg": "#767676",
             "avatar_label_color": "#FFFFFF",
             "placeholder": "댓글 추가...",
-            "placeholder_color": "#94969B",
-            "send_color": "#FB5957"
+            "placeholder_color": "#767676",
+            "send_color": "#1A1A1A"
           },
           "domain": {
             "gap_top": 56,
             "font_size": 34,
             "font_weight": 700,
-            "color": "#94969B",
+            "color": "#767676",
             "letter_spacing": 2
           }
         }
       },
       "ribbon": {
         "height": 22,
-        "left_color": "#C9785A",
-        "right_color": "#5F8F76"
+        "left_color": "#D9480F",
+        "right_color": "#0B7A4B"
       },
       "step_dots": {
         "gap_bottom": 80,
         "dot_size": 18,
-        "dot_inactive_color": "#D4D4D4",
+        "dot_inactive_color": "#EBEBEB",
         "pill_width": 52,
         "pill_height": 18,
-        "pill_active_color": "#222222",
+        "pill_active_color": "#1A1A1A",
         "gap_between": 24
       }
     }
