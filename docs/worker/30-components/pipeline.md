@@ -197,7 +197,7 @@ Phase 5는 `scene.text_lines`, Phase 6은 `scene.video_prompt`만 변경하므�
 ```mermaid
 flowchart LR
     CALL[call_llm call_type] --> ROUTER[pick_model]
-    ROUTER --> |chunk / generate_script<br/>scene_director / feedback| SONNET[claude-sonnet-5-5]
+    ROUTER --> |chunk / generate_script<br/>scene_director / feedback| SONNET[claude-sonnet-5-6]
     ROUTER --> |video_prompt_t2v·i2v·simplify<br/>video_visual_anchor / video_image_brief<br/>translate / comment_summarize| HAIKU[claude-haiku-4-5-20251001]
     OVERRIDE[config/pipeline.json<br/>llm_model_overrides] -.->|override| ROUTER
 ```

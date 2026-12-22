@@ -51,7 +51,7 @@ LLM 호출. Python `call_llm()` 함수가 이 엔드포인트를 사용.
 | 별칭 | 실제 모델 ID |
 |------|------------|
 | `haiku` | `claude-haiku-4-5-20251001` |
-| `sonnet` | `claude-sonnet-5-5` |
+| `sonnet` | `claude-sonnet-5-6` |
 | `opus` | `claude-opus-5-5` |
 
 **Response (200):**

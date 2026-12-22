@@ -138,7 +138,7 @@ graph TD
 - **주요 설정:**
   ```
   LLM_DEFAULT_MODEL=claude-haiku-4-5-20251001
-  LLM_REPORT_MODEL=claude-sonnet-5-5
+  LLM_REPORT_MODEL=claude-sonnet-5-6
   LLM_POOL_SIZE=100
   LLM_QUEUE_CAPACITY=500
   CAVEMAN_DEFAULT_MODE=off
