@@ -28,7 +28,7 @@ const STATUS_LABELS: Record<string, string> = {
 export class PipelineCommands {
   constructor(private wrapper: TelegramBotWrapper) {}
 
-  async sendStatus(chatId: number): Promise<void> {
+  async sendStatus(chatId: string): Promise<void> {
     try {
       const status = await getPipelineStatus();
       const lines = ["📊 *파이프라인 현황*\n"];
@@ -44,7 +44,7 @@ export class PipelineCommands {
     }
   }
 
-  async sendCollectedPosts(chatId: number): Promise<void> {
+  async sendCollectedPosts(chatId: string): Promise<void> {
     try {
       const posts = await getCollectedPosts(10);
       if (posts.length === 0) {
@@ -71,7 +71,7 @@ export class PipelineCommands {
     }
   }
 
-  async handleApprove(chatId: number, postId: number): Promise<void> {
+  async handleApprove(chatId: string, postId: number): Promise<void> {
     try {
       await approvePost(postId);
       await this.wrapper.bot.sendMessage(chatId, `✅ #${postId} 승인 완료`);
@@ -81,7 +81,7 @@ export class PipelineCommands {
     }
   }
 
-  async handleReject(chatId: number, postId: number): Promise<void> {
+  async handleReject(chatId: string, postId: number): Promise<void> {
     try {
       await rejectPost(postId);
       await this.wrapper.bot.sendMessage(chatId, `🚫 #${postId} 거절 완료`);
@@ -91,7 +91,7 @@ export class PipelineCommands {
     }
   }
 
-  async handleCrawl(chatId: number): Promise<void> {
+  async handleCrawl(chatId: string): Promise<void> {
     try {
       const result = await triggerCrawl();
       await this.wrapper.bot.sendMessage(chatId, `🕷️ 크롤링 시작 (jobId=${result.jobId})`);

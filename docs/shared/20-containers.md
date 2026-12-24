@@ -314,25 +314,26 @@ graph TD
 ---
 
 ### telegram-bridge
-- **역할:** Telegram 봇 통한 원격 제어 인터페이스
+- **역할:** Telegram 원격 제어 인터페이스. Telegram API 를 직접 부르지 않고 중앙 `telegram-hub`(우분투, `:8400`)를 거친다
 - **소스:** `telegram/` 디렉토리
-- **포트:** `3847` (HOOKS_PORT)
-- **볼륨:** 프로젝트 루트 read-only + `_request`, `_result` 디렉토리 쓰기
+- **포트:**
+  - `127.0.0.1:3847` → 컨테이너 3847: `POST /hook`(인증 없음), `POST /telegram/event`
+  - `<tailnet IP>:3847` → 컨테이너 3848: `POST /telegram/event` 만. 허브가 서명한 요청만 받는다
+- **볼륨:** 프로젝트 루트 read-only + `_request`, `_result` 디렉토리 쓰기, `telegram/data`(로그, 처리한 event_id)
 - **환경변수:**
   ```
-  TELEGRAM_BOT_TOKEN=...
+  TELEGRAM_HUB_URL=http://100.81.189.92:8400
+  TELEGRAM_HUB_KEY=...              # 허브의 wagglebot 앱 키
+  TELEGRAM_EVENT_SECRET=...         # 이벤트 서명(HMAC-SHA256) 비밀값
+  TELEGRAM_EVENT_BIND_IP=100.115.252.61
   ALLOWED_USER_IDS=...
   ANTHROPIC_API_KEY=...
   DAILY_BRIEF_ENABLED=false
-  ASM_TELEGRAM_CALLBACK_URL=http://100.115.252.61:8200/api/v1/telegram/callback
-  ASM_BEARER_TOKEN=...
   ```
-- **ASM(Again-Spring-Marketing) 콜백 forwarder:** `redrive:`/`ignore:` 접두사의
-  `callback_query`만 Tailscale 경유로 ASM(`100.115.252.61:8200`)에 그대로
-  전달(dumb pipe) — 필드 개수 등 payload 형태는 검증하지 않는다. idempotency·
-  만료·legacy 거부 등 정책은 ASM이 소유. ASM에는 이 봇 토큰의 `getUpdates`
-  poller가 없음(이 컨테이너가 단독 소비, 409 회피) — redrive/ignore 버튼도
-  ASM이 직접 Bot API로 전송하고, 클릭 결과만 이 브리지가 중계한다.
+- **수신:** 서명 → 사용자 → 만료 → 중복(`data/hub-events.json`) 확인 뒤 202, 처리는 그 뒤에 한다.
+- **발신:** 명령 답은 `interactive`, 알림은 분류 `pipeline`·`claude-code`·`brief`·`lifecycle`.
+- **ASM 마케팅 버튼(`redrive:`/`ignore:`):** 허브가 ASM 으로 직접 보낸다. 이 브리지는 관여하지 않는다.
+- **받는 파일 한도:** 20MB(Telegram 제한). 파일 이름은 마지막 구성요소만 써서 `_request/` 에 저장한다.
 ---
 
 ## 볼륨 / 네트워크

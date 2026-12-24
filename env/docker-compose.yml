@@ -201,26 +201,28 @@ services:
     restart: unless-stopped
     user: "1000:1000"
     ports:
-      - "${HOOKS_PORT:-3847}:3847"
+      # /hook 은 인증이 없다: 루프백만. 컨테이너 내부 호출은 telegram-bridge:3847 을 쓴다.
+      - "127.0.0.1:${HOOKS_PORT:-3847}:3847"
+      # telegram-hub 가 보내는 서명된 이벤트(/telegram/event)만 여는 3848 을 tailnet IP 에 게시한다.
+      - "${TELEGRAM_EVENT_BIND_IP:-100.115.252.61}:${HOOKS_PORT:-3847}:3848"
     volumes:
       - ../:/wagglebot:ro
       - ../_request:/wagglebot/_request
       - ../_result:/wagglebot/_result
       - ../telegram/data:/app/data
     environment:
-      TELEGRAM_BOT_TOKEN: ${TELEGRAM_BOT_TOKEN}
+      # Telegram 토큰은 telegram-hub 만 가진다. 이 브리지는 허브 API 로 보내고 이벤트를 받는다.
+      TELEGRAM_HUB_URL: ${TELEGRAM_HUB_URL:-http://100.81.189.92:8400}
+      TELEGRAM_HUB_KEY: ${TELEGRAM_HUB_KEY:-}
+      TELEGRAM_EVENT_SECRET: ${TELEGRAM_EVENT_SECRET:-}
       ALLOWED_USER_IDS: ${ALLOWED_USER_IDS}
       ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY}
       WAGGLEBOT_ROOT: /wagglebot
       HOOKS_PORT: "3847"
+      EVENT_PORT: "3848"
       LOG_LEVEL: ${LOG_LEVEL:-info}
       DAILY_BRIEF_ENABLED: ${DAILY_BRIEF_ENABLED:-false}
       DAILY_BRIEF_CRON: ${DAILY_BRIEF_CRON:-0 9 * * *}
-      # ASM(Again-Spring-Marketing) 마케팅 재구동/무시 버튼 forwarder.
-      # redrive:/ignore: callback_query만 이 URL로 전달 — ASM에는 이 봇
-      # 토큰의 getUpdates 폴러가 없음 (이 컨테이너가 단독 소비, 409 회피).
-      ASM_TELEGRAM_CALLBACK_URL: ${ASM_TELEGRAM_CALLBACK_URL:-http://100.115.252.61:8200/api/v1/telegram/callback}
-      ASM_BEARER_TOKEN: ${ASM_BEARER_TOKEN:-}
 
   llm-worker:
     build:

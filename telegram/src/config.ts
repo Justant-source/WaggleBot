@@ -29,8 +29,14 @@ function parseUserIds(raw: string): number[] {
 
 export const config = {
   telegram: {
-    botToken: requireEnv("TELEGRAM_BOT_TOKEN"),
     allowedUserIds: parseUserIds(requireEnv("ALLOWED_USER_IDS")),
+  },
+  hub: {
+    url: requireEnv("TELEGRAM_HUB_URL"),
+    key: requireEnv("TELEGRAM_HUB_KEY"),
+    eventSecret: requireEnv("TELEGRAM_EVENT_SECRET"),
+    // 알림과 브리핑을 보내는 대화방 별칭(허브의 wagglebot 앱 default_chat)
+    chat: "owner",
   },
   paths: {
     wagglebotRoot: optionalEnv(
@@ -49,24 +55,17 @@ export const config = {
   backend: {
     url: optionalEnv("BACKEND_URL", "http://backend:8080"),
   },
-  asm: {
-    // 이 봇 토큰(TELEGRAM_BOT_TOKEN)의 getUpdates는 이 컨테이너가 단독 소비 —
-    // ASM(Again-Spring-Marketing)에는 자체 poller가 없음. redrive:/ignore:
-    // callback_query만 이 URL로 전달 (Tailscale 100.115.252.61:8200).
-    callbackUrl: optionalEnv(
-      "ASM_TELEGRAM_CALLBACK_URL",
-      "http://100.115.252.61:8200/api/v1/telegram/callback",
-    ),
-    bearerToken: optionalEnv("ASM_BEARER_TOKEN", ""),
-  },
   hooks: {
     port: parseInt(optionalEnv("HOOKS_PORT", "3847"), 10),
+    // /telegram/event 만 여는 포트. tailnet 에는 이 포트만 게시한다(/hook 은 인증이 없다).
+    eventPort: parseInt(optionalEnv("EVENT_PORT", "3848"), 10),
   },
   logging: {
     level: optionalEnv("LOG_LEVEL", "info"),
   },
   limits: {
-    maxFileSize: 50 * 1024 * 1024, // 50MB
+    maxFileSize: 50 * 1024 * 1024, // 50MB (보내기)
+    maxUploadSize: 20 * 1024 * 1024, // 20MB (받기, Telegram getFile 제한)
     maxMessageLength: 4096, // Telegram limit
   },
 } as const;

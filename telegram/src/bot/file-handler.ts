@@ -1,9 +1,10 @@
 import fs from "fs";
 import path from "path";
-import TelegramBot from "node-telegram-bot-api";
 import { TelegramBotWrapper } from "./telegram-bot.js";
 import { fileListKeyboard, confirmKeyboard } from "./keyboard.js";
 import { config } from "../config.js";
+import type { HubEvent } from "../hub/events.js";
+import type { SendMeta } from "../hub/client.js";
 import { logger } from "../utils/logger.js";
 import { sanitizePath } from "../utils/sanitizer.js";
 import { formatFileSize } from "../utils/formatter.js";
@@ -14,16 +15,19 @@ export class FileHandler {
   /**
    * 파일 업로드 → _request/ 에 저장 (모든 파일 타입)
    */
-  async handleUpload(msg: TelegramBot.Message): Promise<void> {
-    const doc = msg.document;
+  async handleUpload(e: HubEvent): Promise<void> {
+    const doc = e.file;
     if (!doc) return;
 
-    const fileName = doc.file_name || "unknown";
+    // 보낸 쪽이 정한 이름이다. 마지막 구성요소만 써서 _request/ 밖에 쓰지 못하게 한다.
+    let fileName = path.basename((doc.name ?? "").replace(/\\/g, "/"));
+    if (["", ".", ".."].includes(fileName)) fileName = "unknown";
 
-    if (doc.file_size && doc.file_size > config.limits.maxFileSize) {
+    const limit = config.limits.maxUploadSize;
+    if (doc.size && doc.size > limit) {
       await this.wrapper.bot.sendMessage(
-        msg.chat.id,
-        `❌ 파일이 너무 큽니다 (${formatFileSize(doc.file_size)}). 최대: ${formatFileSize(config.limits.maxFileSize)}`,
+        e.chat,
+        `❌ 파일이 너무 큽니다 (${formatFileSize(doc.size)}). 최대: ${formatFileSize(limit)}`,
       );
       return;
     }
@@ -34,9 +38,7 @@ export class FileHandler {
         fs.mkdirSync(requestDir, { recursive: true });
       }
 
-      const fileLink = await this.wrapper.bot.getFileLink(doc.file_id);
-      const response = await fetch(fileLink);
-      const buffer = Buffer.from(await response.arrayBuffer());
+      const buffer = await this.wrapper.bot.downloadFile(doc.file_id);
 
       const targetPath = path.join(requestDir, fileName);
       fs.writeFileSync(targetPath, buffer);
@@ -44,19 +46,19 @@ export class FileHandler {
       logger.info("File uploaded to _request/", { fileName, size: buffer.length });
 
       await this.wrapper.bot.sendMessage(
-        msg.chat.id,
+        e.chat,
         `✅ 저장 완료: _request/${fileName}\n📦 크기: ${formatFileSize(buffer.length)}`,
       );
     } catch (err) {
       logger.error("File upload failed", { error: err });
-      await this.wrapper.bot.sendMessage(msg.chat.id, "❌ 파일 저장 실패");
+      await this.wrapper.bot.sendMessage(e.chat, "❌ 파일 저장 실패");
     }
   }
 
   /**
    * _request/ 디렉토리 파일 목록
    */
-  async listRequestFiles(chatId: number, page: number = 0): Promise<void> {
+  async listRequestFiles(chatId: string, page: number = 0): Promise<void> {
     const dir = path.join(config.paths.wagglebotRoot, "_request");
     await this.listDirectory(chatId, dir, "_request", "file", page, "reqpage");
   }
@@ -64,7 +66,7 @@ export class FileHandler {
   /**
    * _result/ 디렉토리 파일 목록
    */
-  async listResultFiles(chatId: number, page: number = 0): Promise<void> {
+  async listResultFiles(chatId: string, page: number = 0): Promise<void> {
     const dir = path.join(config.paths.wagglebotRoot, "_result");
     await this.listDirectory(chatId, dir, "_result", "file", page, "respage");
   }
@@ -72,7 +74,7 @@ export class FileHandler {
   /**
    * _request/ 디렉토리 전체 파일 삭제
    */
-  async deleteRequestFiles(chatId: number): Promise<void> {
+  async deleteRequestFiles(chatId: string): Promise<void> {
     const dir = path.join(config.paths.wagglebotRoot, "_request");
     await this.deleteDirectoryFiles(chatId, dir, "_request");
   }
@@ -80,13 +82,13 @@ export class FileHandler {
   /**
    * _result/ 디렉토리 파일 삭제 (sample/ 하위 디렉토리 보존)
    */
-  async deleteResultFiles(chatId: number): Promise<void> {
+  async deleteResultFiles(chatId: string): Promise<void> {
     const dir = path.join(config.paths.wagglebotRoot, "_result");
     await this.deleteDirectoryFiles(chatId, dir, "_result", ["sample"]);
   }
 
   private async listDirectory(
-    chatId: number,
+    chatId: string,
     dir: string,
     label: string,
     prefix: string,
@@ -128,7 +130,7 @@ export class FileHandler {
   }
 
   private async deleteDirectoryFiles(
-    chatId: number,
+    chatId: string,
     dir: string,
     label: string,
     preserveDirs: string[] = [],
@@ -174,7 +176,7 @@ export class FileHandler {
    * 파일을 Telegram으로 전송
    * @param forceDocument true이면 항상 다운로드 가능한 문서로 전송
    */
-  async sendFile(chatId: number, filePath: string, forceDocument = false): Promise<void> {
+  async sendFile(chatId: string, filePath: string, forceDocument = false, meta?: SendMeta): Promise<void> {
     const resolved = sanitizePath(filePath);
     if (!resolved) {
       await this.wrapper.bot.sendMessage(chatId, "⛔ 접근할 수 없는 경로입니다.");
@@ -208,25 +210,17 @@ export class FileHandler {
       const isVideo = [".mp4", ".mov", ".avi", ".mkv", ".webm"].includes(ext);
 
       if (forceDocument) {
-        await this.wrapper.bot.sendDocument(chatId, resolved, {
-          caption: `📄 ${relPath}`,
-        });
+        await this.wrapper.bot.sendFile("document", chatId, resolved, { caption: `📄 ${relPath}` }, meta);
       } else if (isText && stat.size < 4000) {
         const content = fs.readFileSync(resolved, "utf-8");
         const fileName = path.basename(resolved);
-        await this.wrapper.sendLong(chatId, `📄 ${fileName}\n\`\`\`\n${content}\n\`\`\``);
+        await this.wrapper.sendLong(chatId, `📄 ${fileName}\n\`\`\`\n${content}\n\`\`\``, undefined, meta);
       } else if (isPhoto) {
-        await this.wrapper.bot.sendPhoto(chatId, resolved, {
-          caption: `🖼 ${relPath}`,
-        });
+        await this.wrapper.bot.sendFile("photo", chatId, resolved, { caption: `🖼 ${relPath}` }, meta);
       } else if (isVideo) {
-        await this.wrapper.bot.sendVideo(chatId, resolved, {
-          caption: `🎬 ${relPath}`,
-        });
+        await this.wrapper.bot.sendFile("video", chatId, resolved, { caption: `🎬 ${relPath}` }, meta);
       } else {
-        await this.wrapper.bot.sendDocument(chatId, resolved, {
-          caption: `📄 ${relPath}`,
-        });
+        await this.wrapper.bot.sendFile("document", chatId, resolved, { caption: `📄 ${relPath}` }, meta);
       }
 
       logger.info("File sent", { path: resolved, size: stat.size });

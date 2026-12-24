@@ -2,6 +2,7 @@ import { TelegramBotWrapper } from "../bot/telegram-bot.js";
 import { config } from "../config.js";
 import { logger } from "../utils/logger.js";
 import { truncate } from "../utils/formatter.js";
+import type { SendMeta } from "../hub/client.js";
 
 export type NotificationType = "info" | "success" | "warning" | "error";
 
@@ -30,6 +31,7 @@ export class Notifier {
     title: string,
     body: string,
     throttleKey?: string,
+    category = "pipeline",
   ): Promise<void> {
     // 스로틀링
     if (throttleKey) {
@@ -44,12 +46,15 @@ export class Notifier {
     const icon = ICONS[type];
     const message = `${icon} ${title}\n\n${truncate(body, 3500)}`;
 
-    for (const userId of config.telegram.allowedUserIds) {
-      try {
-        await this.wrapper.sendLong(userId, message);
-      } catch (err) {
-        logger.error("Failed to send notification", { userId, error: err });
-      }
+    const meta: SendMeta = {
+      interactive: false,
+      category,
+      level: type === "warning" || type === "error" ? "warning" : "info",
+    };
+    try {
+      await this.wrapper.sendLong(config.hub.chat, message, undefined, meta);
+    } catch (err) {
+      logger.error("Failed to send notification", { error: err });
     }
   }
 
@@ -58,14 +63,14 @@ export class Notifier {
     if (resultPath) {
       body += `\n\n📄 결과: ${resultPath}`;
     }
-    await this.notify("success", "작업 완료", body);
+    await this.notify("success", "작업 완료", body, undefined, "claude-code");
   }
 
   async notifyError(source: string, error: string): Promise<void> {
-    await this.notify("error", `오류 발생 — ${source}`, error, `error:${source}`);
+    await this.notify("error", `오류 발생 — ${source}`, error, `error:${source}`, "claude-code");
   }
 
   async notifyFileCreated(filePath: string): Promise<void> {
-    await this.notify("info", "새 파일 생성", filePath, `file:${filePath}`);
+    await this.notify("info", "새 파일 생성", filePath, `file:${filePath}`, "claude-code");
   }
 }

@@ -17,7 +17,7 @@ const PAGE_SIZE = 20;
 export class ProjectExplorer {
   constructor(private wrapper: TelegramBotWrapper) {}
 
-  async browse(chatId: number, subPath: string, page: number = 0): Promise<void> {
+  async browse(chatId: string, subPath: string, page: number = 0): Promise<void> {
     const resolved = sanitizePath(subPath);
     if (!resolved) {
       await this.wrapper.bot.sendMessage(chatId, "⛔ 접근할 수 없는 경로입니다.");
@@ -91,7 +91,7 @@ export class ProjectExplorer {
     }
   }
 
-  private async previewFile(chatId: number, filePath: string): Promise<void> {
+  private async previewFile(chatId: string, filePath: string): Promise<void> {
     const stat = fs.statSync(filePath);
     const ext = path.extname(filePath).toLowerCase();
     const baseName = path.basename(filePath).toLowerCase();

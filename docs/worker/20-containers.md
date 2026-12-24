@@ -169,15 +169,16 @@ TTS는 외부 **Local-TTS 제공자**(`http://local-tts:8500`, Supertonic)에 �
 > 점수 ≥ `TELEGRAM_CRAWL_ALERT_THRESHOLD` 이거나 자동승인 게시글이면 hook에 `notification` 이벤트 POST.
 > `TELEGRAM_CRAWL_ALERT=true`로 전환하고 `docker-compose.yml` crawler 서비스의 환경변수 3개 확인.
 
-### Telegram → ASM 마케팅 콜백 forwarder
+### telegram-bridge 허브 연동
 
 | 변수 | env 키 | 기본값 | 설명 |
 |------|--------|--------|------|
-| `config.asm.callbackUrl` | `ASM_TELEGRAM_CALLBACK_URL` | `http://100.115.252.61:8200/api/v1/telegram/callback` | ASM(Again-Spring-Marketing) 콜백 수신 엔드포인트 (Tailscale) |
-| `config.asm.bearerToken` | `ASM_BEARER_TOKEN` | (빈 문자열) | ASM 콜백 요청 인증 토큰 |
-> `redrive:`/`ignore:` 접두사 `callback_query`만 이 URL로 raw `data` 문자열째 전달(필드 수·형식 미해석).
-> ASM이 idempotency·만료·legacy(4-field) 거부·`answerCallbackQuery`·후속 메시지를 전부 소유 — telegram-bridge는 순수 forwarder.
-> ASM 연결 실패(non-2xx·타임아웃) 시에만 브리지가 폴백으로 `answerCallbackQuery` 응답(버튼 무한 로딩 방지).
+| `config.hub.url` | `TELEGRAM_HUB_URL` | (필수, compose 기본 `http://100.81.189.92:8400`) | telegram-hub 주소 |
+| `config.hub.key` | `TELEGRAM_HUB_KEY` | (필수) | 허브 앱 키 |
+| `config.hub.eventSecret` | `TELEGRAM_EVENT_SECRET` | (필수) | 이벤트 서명 비밀값 |
+| `config.hooks.eventPort` | `EVENT_PORT` | `3848` | `/telegram/event` 만 여는 포트 |
+
+> `redrive:`/`ignore:` 버튼은 허브가 ASM 으로 직접 보낸다.
 
 ---
 
@@ -376,7 +377,9 @@ TTS_SPEED=1.1
 LLM_MODEL=haiku
 
 # Telegram
-TELEGRAM_BOT_TOKEN=...
+TELEGRAM_HUB_URL=http://100.81.189.92:8400
+TELEGRAM_HUB_KEY=...
+TELEGRAM_EVENT_SECRET=...
 ALLOWED_USER_IDS=...
 
 # 알림

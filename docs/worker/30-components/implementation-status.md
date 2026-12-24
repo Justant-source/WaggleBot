@@ -174,6 +174,7 @@ WaggleBot 파이프라인 제어 + 파일관리/Git/알림 브리지. 구현 완
 telegram/
 ├── Dockerfile               ✅
 ├── src/
+│   ├── hub/                    ✅ telegram-hub 클라이언트, 이벤트 접수
 │   ├── bot/command-handler.ts  ✅ /status, /posts, /approve, /reject, /crawl + 파일/Git 명령
 │   ├── bot/keyboard.ts         ✅ MainMenu 파이프라인 버튼 포함
 │   ├── pipeline/

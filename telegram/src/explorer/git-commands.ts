@@ -12,7 +12,7 @@ export class GitCommands {
     this.git = simpleGit(config.paths.wagglebotRoot);
   }
 
-  async execute(chatId: number, subCommand: string): Promise<void> {
+  async execute(chatId: string, subCommand: string): Promise<void> {
     if (!isGitCommandSafe(subCommand)) {
       await this.wrapper.bot.sendMessage(
         chatId,

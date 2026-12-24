@@ -9,6 +9,8 @@ import { ProjectExplorer } from "./explorer/project-explorer.js";
 import { GitCommands } from "./explorer/git-commands.js";
 import { CronManager } from "./scheduler/cron-manager.js";
 import { DailyBrief } from "./scheduler/daily-brief.js";
+import { createEventHandler, EventInbox } from "./hub/events.js";
+import path from "path";
 
 async function main(): Promise<void> {
   logger.info("=== WaggleBot Telegram Bridge starting ===");
@@ -22,21 +24,23 @@ async function main(): Promise<void> {
   const fileHandler = new FileHandler(wrapper);
   const explorer = new ProjectExplorer(wrapper);
   const git = new GitCommands(wrapper);
-  const hookServer = new HookServer(notifier, fileHandler);
   const cronManager = new CronManager();
   const dailyBrief = new DailyBrief(wrapper);
 
-  // Register commands
+  // Commands
   const commandHandler = new CommandHandler(
     wrapper, fileHandler, explorer, git, notifier, dailyBrief,
   );
-  commandHandler.register();
 
-  // Start Telegram bot
-  await wrapper.start();
-
-  // Start hook server (Claude Code 이벤트 수신)
-  hookServer.start();
+  // 허브 이벤트와 Claude Code 훅을 받는 서버
+  const events = createEventHandler({
+    secret: config.hub.eventSecret,
+    isAllowed: (userId) => wrapper.isAuthorized(userId),
+    inbox: new EventInbox(path.join(config.paths.dataDir, "hub-events.json")),
+    dispatch: (e) => commandHandler.dispatch(e),
+  });
+  const hookServer = new HookServer(notifier, fileHandler, events);
+  await hookServer.start();
 
   // Schedule daily briefing
   if (config.scheduler.dailyBriefEnabled) {
@@ -50,7 +54,6 @@ async function main(): Promise<void> {
     logger.info(`Received ${signal}, shutting down...`);
     cronManager.stopAll();
     hookServer.stop();
-    await wrapper.stop();
     process.exit(0);
   };
 
@@ -59,16 +62,15 @@ async function main(): Promise<void> {
 
   logger.info("=== WaggleBot Telegram Bridge ready ===");
 
-  // Notify users
-  for (const userId of config.telegram.allowedUserIds) {
-    try {
-      await wrapper.bot.sendMessage(
-        userId,
-        "🐝 WaggleBot Bridge 시작됨\n파일 관리 · Git · 알림 전용 모드\n/help 로 사용법 확인",
-      );
-    } catch {
-      // user might not have started the bot yet
-    }
+  try {
+    await wrapper.bot.sendMessage(
+      config.hub.chat,
+      "🐝 WaggleBot Bridge 시작됨\n파일 관리 · Git · 알림 전용 모드\n/help 로 사용법 확인",
+      undefined,
+      { interactive: false, category: "lifecycle" },
+    );
+  } catch (err) {
+    logger.warn("Start message not sent", { error: (err as Error).message });
   }
 }
 

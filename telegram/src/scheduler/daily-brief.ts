@@ -8,7 +8,7 @@ import { logger } from "../utils/logger.js";
 export class DailyBrief {
   constructor(private wrapper: TelegramBotWrapper) {}
 
-  async sendBrief(chatId: number): Promise<void> {
+  async sendBrief(chatId: string): Promise<void> {
     try {
       const brief = await this.generateBrief();
       await this.wrapper.sendLong(chatId, brief);
@@ -20,12 +20,10 @@ export class DailyBrief {
 
   async sendToAll(): Promise<void> {
     const brief = await this.generateBrief();
-    for (const userId of config.telegram.allowedUserIds) {
-      try {
-        await this.wrapper.sendLong(userId, brief);
-      } catch (err) {
-        logger.error("Failed to send daily brief", { userId, error: err });
-      }
+    try {
+      await this.wrapper.sendLong(config.hub.chat, brief, undefined, { interactive: false, category: "brief" });
+    } catch (err) {
+      logger.error("Failed to send daily brief", { error: err });
     }
   }
 

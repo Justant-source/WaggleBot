@@ -1,8 +1,10 @@
 import http from "http";
+import type { AddressInfo } from "net";
 import { config } from "../config.js";
 import { logger } from "../utils/logger.js";
 import { Notifier } from "./notifier.js";
 import { FileHandler } from "../bot/file-handler.js";
+import type { RequestHandler } from "../hub/events.js";
 
 interface HookPayload {
   event: string;
@@ -14,18 +16,40 @@ interface HookPayload {
  *
  * Stop hook: scripts/stop-notify.mjs 가 last_assistant_message + _result/ 파일 목록 전송
  * Notification hook: permission_prompt 시 Termius 확인 알림
+ *
+ * POST /telegram/event 는 허브가 보내는 서명된 명령·버튼·파일이다.
+ * eventPort 는 이 경로만 열어, 호스트 밖으로 게시해도 /hook 이 노출되지 않는다.
  */
 export class HookServer {
-  private server: http.Server | null = null;
+  private servers: http.Server[] = [];
 
   constructor(
     private notifier: Notifier,
     private fileHandler: FileHandler,
+    private events: RequestHandler,
   ) {}
 
-  start(): void {
-    this.server = http.createServer(async (req, res) => {
-      if (req.method !== "POST" || req.url !== "/hook") {
+  async start(
+    port: number = config.hooks.port,
+    eventPort: number = config.hooks.eventPort,
+  ): Promise<{ port: number; eventPort: number }> {
+    return {
+      port: await this.listen(port, true),
+      eventPort: await this.listen(eventPort, false),
+    };
+  }
+
+  private listen(port: number, withHook: boolean): Promise<number> {
+    const server = http.createServer(async (req, res) => {
+      if (req.method === "POST" && req.url === "/telegram/event") {
+        await this.events(req, res).catch((err) => {
+          logger.error("Event request failed", { error: err });
+          res.destroy();
+        });
+        return;
+      }
+
+      if (!withHook || req.method !== "POST" || req.url !== "/hook") {
         res.writeHead(404);
         res.end("Not Found");
         return;
@@ -45,9 +69,15 @@ export class HookServer {
         res.end("Bad Request");
       }
     });
+    this.servers.push(server);
 
-    this.server.listen(config.hooks.port, () => {
-      logger.info(`Hook server listening on port ${config.hooks.port}`);
+    return new Promise((resolve, reject) => {
+      server.once("error", reject);
+      server.listen(port, () => {
+        const bound = (server.address() as AddressInfo).port;
+        logger.info(`${withHook ? "Hook" : "Event"} server listening on port ${bound}`);
+        resolve(bound);
+      });
     });
   }
 
@@ -70,16 +100,17 @@ export class HookServer {
           });
           body += `\n\n📎 결과 파일 (${resultFiles.length}개):\n${fileNames.join("\n")}`;
         }
-        await this.notifier.notify("success", "작업 완료", body);
+        await this.notifier.notify("success", "작업 완료", body, undefined, "claude-code");
 
         // 결과 파일들 다운로드 가능한 문서로 전송
-        for (const userId of config.telegram.allowedUserIds) {
-          for (const filePath of resultFiles) {
-            try {
-              await this.fileHandler.sendFile(userId, filePath, true);
-            } catch (err) {
-              logger.error("Failed to send result file", { filePath, error: err });
-            }
+        for (const filePath of resultFiles) {
+          try {
+            await this.fileHandler.sendFile(config.hub.chat, filePath, true, {
+              interactive: false,
+              category: "claude-code",
+            });
+          } catch (err) {
+            logger.error("Failed to send result file", { filePath, error: err });
           }
         }
         break;
@@ -107,6 +138,8 @@ export class HookServer {
           "warning",
           "Termius 확인 필요",
           `Claude Code가 응답을 기다리고 있습니다.\n${String(payload.data?.description || payload.data?.message || "tmux 세션을 확인하세요.")}`,
+          undefined,
+          "claude-code",
         );
         break;
 
@@ -130,8 +163,8 @@ export class HookServer {
   }
 
   stop(): void {
-    this.server?.close();
-    this.server = null;
+    for (const server of this.servers) server.close();
+    this.servers = [];
     logger.info("Hook server stopped");
   }
 }

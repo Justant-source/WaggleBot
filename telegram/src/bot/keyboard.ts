@@ -1,7 +1,12 @@
-import TelegramBot from "node-telegram-bot-api";
+export interface InlineButton {
+  text: string;
+  callback_data?: string;
+  url?: string;
+}
 
-type InlineButton = TelegramBot.InlineKeyboardButton;
-type InlineKeyboard = TelegramBot.InlineKeyboardMarkup;
+export interface InlineKeyboard {
+  inline_keyboard: InlineButton[][];
+}
 
 const PAGE_SIZE = 20;
 

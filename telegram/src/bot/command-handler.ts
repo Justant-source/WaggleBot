@@ -1,5 +1,4 @@
 import { TelegramBotWrapper } from "./telegram-bot.js";
-import { config } from "../config.js";
 import { FileHandler } from "./file-handler.js";
 import { ProjectExplorer } from "../explorer/project-explorer.js";
 import { GitCommands } from "../explorer/git-commands.js";
@@ -8,6 +7,7 @@ import { DailyBrief } from "../scheduler/daily-brief.js";
 import { PipelineCommands } from "../pipeline/pipeline-commands.js";
 import { MainMenu } from "./keyboard.js";
 import { logger } from "../utils/logger.js";
+import type { HubEvent } from "../hub/events.js";
 
 export class CommandHandler {
   private pipeline: PipelineCommands;
@@ -23,135 +23,107 @@ export class CommandHandler {
     this.pipeline = new PipelineCommands(wrapper);
   }
 
-  register(): void {
-    const bot = this.wrapper.bot;
-    const auth = this.wrapper.withAuth.bind(this.wrapper);
-
-    // === Basic Commands ===
-    bot.onText(/\/start/, auth(async (msg) => {
-      await bot.sendMessage(
-        msg.chat.id,
-        "🐝 *WaggleBot Telegram Bridge*\n\n" +
-        "파일 관리 · Git · 알림 전용 모드\n" +
-        "Claude Code 명령은 Termius에서 직접 수행하세요\\.\n\n" +
-        "아래 메뉴에서 원하는 기능을 선택하세요\\.",
-        { parse_mode: "MarkdownV2", reply_markup: MainMenu },
-      );
-    }));
-
-    bot.onText(/\/h(?:elp)?$/, auth(async (msg) => {
-      await bot.sendMessage(msg.chat.id, HELP_TEXT);
-    }));
-
-    bot.onText(/\/menu/, auth(async (msg) => {
-      await bot.sendMessage(msg.chat.id, "메뉴를 선택하세요:", { reply_markup: MainMenu });
-    }));
-
-    // === File Commands ===
-    bot.onText(/\/rq(?:\s+(.+))?/, auth(async (msg, match) => {
-      const arg = match?.[1]?.trim();
-      if (arg === "-d") {
-        await this.fileHandler.deleteRequestFiles(msg.chat.id);
-        return;
-      }
-      await this.fileHandler.listRequestFiles(msg.chat.id);
-    }));
-
-    bot.onText(/\/rs(?:\s+(.+))?/, auth(async (msg, match) => {
-      const arg = match?.[1]?.trim();
-      if (arg === "-d") {
-        await this.fileHandler.deleteResultFiles(msg.chat.id);
-        return;
-      }
-      await this.fileHandler.listResultFiles(msg.chat.id);
-    }));
-
-    bot.onText(/\/f(?:\s+(.+))?/, auth(async (msg, match) => {
-      const subPath = match?.[1]?.trim() || ".";
-      await this.explorer.browse(msg.chat.id, subPath);
-    }));
-
-    // === Git Commands ===
-    bot.onText(/\/git(?:\s+(.+))?/, auth(async (msg, match) => {
-      const subCmd = match?.[1]?.trim() || "status";
-      await this.git.execute(msg.chat.id, subCmd);
-    }));
-
-    // === Briefing ===
-    bot.onText(/\/brief/, auth(async (msg) => {
-      await this.dailyBrief.sendBrief(msg.chat.id);
-    }));
-
-    // === Pipeline Commands ===
-    bot.onText(/\/status/, auth(async (msg) => {
-      await this.pipeline.sendStatus(msg.chat.id);
-    }));
-
-    bot.onText(/\/posts/, auth(async (msg) => {
-      await this.pipeline.sendCollectedPosts(msg.chat.id);
-    }));
-
-    bot.onText(/\/approve(?:\s+(\d+))?/, auth(async (msg, match) => {
-      const postId = parseInt(match?.[1] || "", 10);
-      if (isNaN(postId)) {
-        await bot.sendMessage(msg.chat.id, "사용법: /approve <post_id>");
-        return;
-      }
-      await this.pipeline.handleApprove(msg.chat.id, postId);
-    }));
-
-    bot.onText(/\/reject(?:\s+(\d+))?/, auth(async (msg, match) => {
-      const postId = parseInt(match?.[1] || "", 10);
-      if (isNaN(postId)) {
-        await bot.sendMessage(msg.chat.id, "사용법: /reject <post_id>");
-        return;
-      }
-      await this.pipeline.handleReject(msg.chat.id, postId);
-    }));
-
-    bot.onText(/\/crawl/, auth(async (msg) => {
-      await this.pipeline.handleCrawl(msg.chat.id);
-    }));
-
-    // === File Upload (document handler) ===
-    bot.on("document", async (msg) => {
-      const userId = msg.from?.id;
-      if (!userId || !this.wrapper.isAuthorized(userId)) return;
+  /** 허브 이벤트 하나를 처리한다. 사용자 확인은 접수 단계(hub/events.ts)에서 끝났다. */
+  async dispatch(e: HubEvent): Promise<void> {
+    try {
+      if (e.type === "command") await this.handleCommand(e);
+      else if (e.type === "callback") await this.handleCallback(e);
+      else if (e.type === "file") await this.fileHandler.handleUpload(e);
+      // 일반 글은 처리하지 않는다.
+    } catch (err) {
+      logger.error("Event handler error", { type: e.type, error: err });
       try {
-        await this.fileHandler.handleUpload(msg);
-      } catch (err) {
-        logger.error("Document handler error", { error: err });
+        await this.wrapper.bot.sendMessage(e.chat, "❌ 명령 처리 중 오류가 발생했습니다.");
+      } catch {
+        // 허브에 연결할 수 없으면 에러 메시지도 보낼 수 없다
       }
-    });
-
-
-    // === Callback queries (inline keyboard) ===
-    bot.on("callback_query", this.wrapper.withCallbackAuth(async (query) => {
-      await this.handleCallback(query);
-    }));
-
-    logger.info("Command handlers registered");
+    }
   }
 
-  private async handleCallback(query: import("node-telegram-bot-api").CallbackQuery): Promise<void> {
-    const data = query.data;
-    const chatId = query.message?.chat.id;
-    if (!data || !chatId) return;
+  private async handleCommand(e: HubEvent): Promise<void> {
+    const bot = this.wrapper.bot;
+    const chat = e.chat;
+    const arg = e.args.trim();
+
+    switch (e.command) {
+      // === Basic Commands ===
+      case "start":
+        await bot.sendMessage(
+          chat,
+          "🐝 *WaggleBot Telegram Bridge*\n\n" +
+          "파일 관리 · Git · 알림 전용 모드\n" +
+          "Claude Code 명령은 Termius에서 직접 수행하세요\\.\n\n" +
+          "아래 메뉴에서 원하는 기능을 선택하세요\\.",
+          { parse_mode: "MarkdownV2", reply_markup: MainMenu },
+        );
+        break;
+      case "h":
+      case "help":
+        await bot.sendMessage(chat, HELP_TEXT);
+        break;
+      case "menu":
+        await bot.sendMessage(chat, "메뉴를 선택하세요:", { reply_markup: MainMenu });
+        break;
+
+      // === File Commands ===
+      case "rq":
+        if (arg === "-d") await this.fileHandler.deleteRequestFiles(chat);
+        else await this.fileHandler.listRequestFiles(chat);
+        break;
+      case "rs":
+        if (arg === "-d") await this.fileHandler.deleteResultFiles(chat);
+        else await this.fileHandler.listResultFiles(chat);
+        break;
+      case "f":
+        await this.explorer.browse(chat, arg || ".");
+        break;
+
+      // === Git Commands ===
+      case "git":
+        await this.git.execute(chat, arg || "status");
+        break;
+
+      // === Briefing ===
+      case "brief":
+        await this.dailyBrief.sendBrief(chat);
+        break;
+
+      // === Pipeline Commands ===
+      case "status":
+        await this.pipeline.sendStatus(chat);
+        break;
+      case "posts":
+        await this.pipeline.sendCollectedPosts(chat);
+        break;
+      case "approve":
+      case "reject": {
+        const postId = parseInt(arg, 10);
+        if (isNaN(postId)) {
+          await bot.sendMessage(chat, `사용법: /${e.command} <post_id>`);
+        } else if (e.command === "approve") {
+          await this.pipeline.handleApprove(chat, postId);
+        } else {
+          await this.pipeline.handleReject(chat, postId);
+        }
+        break;
+      }
+      case "crawl":
+        await this.pipeline.handleCrawl(chat);
+        break;
+    }
+  }
+
+  private async handleCallback(e: HubEvent): Promise<void> {
+    const data = e.callback?.data;
+    const chatId = e.chat;
+    if (!e.callback || !data) return;
+
+    // 응답이 실패해도 눌린 동작은 실행한다.
+    await this.wrapper.bot.answerCallbackQuery(e.callback.id).catch((err) => {
+      logger.warn("answerCallbackQuery failed", { error: (err as Error).message });
+    });
 
     const [prefix, ...rest] = data.split(":");
-
-    // ASM(Again-Spring-Marketing) 마케팅 실패 알림 버튼 — ASM이 모든 비즈니스
-    // 로직(idempotency, AS 재구동 호출, answerCallbackQuery, 후속 메시지)을
-    // 소유한다. 이 브리지는 순수 forwarder: 여기서 answerCallbackQuery를
-    // 먼저 호출하지 않는다 — Telegram은 콜백당 응답을 한 번만 허용하므로
-    // ASM 쪽 응답과 충돌한다. ASM 연결 자체가 실패했을 때만 폴백으로 응답한다.
-    if (prefix === "redrive" || prefix === "ignore") {
-      await this.forwardMarketingCallback(query.id, data);
-      return;
-    }
-
-    await this.wrapper.bot.answerCallbackQuery(query.id);
-
     const value = rest.join(":");
 
     switch (prefix) {
@@ -194,40 +166,7 @@ export class CommandHandler {
     }
   }
 
-  /**
-   * ASM 마케팅 재구동/무시 콜백 forwarder. ASM이 응답(answerCallbackQuery +
-   * 후속 메시지)까지 전부 처리 — 여기서는 ASM 연결 자체가 실패했을 때만
-   * 버튼이 무한 로딩으로 남지 않도록 폴백 응답을 보낸다.
-   */
-
-  private async forwardMarketingCallback(callbackId: string, data: string): Promise<void> {
-    try {
-      const res = await fetch(config.asm.callbackUrl, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${config.asm.bearerToken}`,
-        },
-        body: JSON.stringify({ id: callbackId, data }),
-        signal: AbortSignal.timeout(15000),
-      });
-      if (!res.ok) {
-        logger.warn("ASM marketing callback forward failed", { status: res.status, data });
-        await this.wrapper.bot.answerCallbackQuery(callbackId, { text: "❌ ASM 처리 실패" });
-      }
-      // res.ok: ASM already answered the callback_query and (for redrive)
-      // sent its own follow-up message — nothing left to do here.
-    } catch (err) {
-      logger.error("ASM marketing callback forward error", { error: err, data });
-      await this.wrapper.bot
-        .answerCallbackQuery(callbackId, { text: "❌ ASM 연결 실패" })
-        .catch(() => {
-          // best-effort — Telegram may reject a very late answer
-        });
-    }
-  }
-
-  private async handleMenuCommand(chatId: number, cmd: string): Promise<void> {
+  private async handleMenuCommand(chatId: string, cmd: string): Promise<void> {
     switch (cmd) {
       case "files":
         await this.explorer.browse(chatId, ".");
