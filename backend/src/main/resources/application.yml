@@ -34,4 +34,5 @@ app:
   config-dir: ${CONFIG_DIR:/app/config}
   frontend-url: ${FRONTEND_URL:http://localhost:3000}
   external:
-    api-key: ${EXTERNAL_API_KEY:change-me-external}
+    api-key: ${EXTERNAL_API_KEY:}
+  cors-allowed-origins: ${APP_CORS_ALLOWED_ORIGINS:http://localhost:[3000,8080],http://127.0.0.1:[3000,8080]}

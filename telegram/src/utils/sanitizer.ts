@@ -7,6 +7,8 @@ const BLOCKED_PATTERNS = [
   /secrets\//i,
   /\.ssh\//i,
   /\.gnupg\//i,
+  /\.env/i,
+  /\.git(\/|-credentials|$)/i,
 ];
 
 /**

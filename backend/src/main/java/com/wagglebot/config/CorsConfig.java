@@ -14,19 +14,18 @@ import java.util.List;
 public class CorsConfig {
 
     /**
-     * 허용 Origin 패턴(CSV). 기본 "*" — 내부망/Tailscale에서 임의 IP·호스트로 접속하는
-     * 어드민 도구 특성상 Origin을 화이트리스트로 고정하면 IP가 바뀔 때마다 403이 난다.
+     * 허용 Origin 패턴(CSV). 기본은 localhost 만이다. tailnet 주소는 배포 환경의
+     * APP_CORS_ALLOWED_ORIGINS 로 준다. "*" 는 쓰지 않는다(인증 없는 API).
      * (Next.js 프록시가 브라우저 Origin을 백엔드로 전달하므로 프록시 경유라도 CORS 검사 대상.)
-     * 보안이 필요한 배포는 app.cors-allowed-origins로 구체 Origin을 지정해 제한할 것.
      * allowCredentials=true 와 함께 쓰려면 setAllowedOrigins("*")는 불가 →
      * setAllowedOriginPatterns 사용(매칭된 실제 Origin을 응답에 반사).
      */
-    @Value("${app.cors-allowed-origins:*}")
+    @Value("${app.cors-allowed-origins:http://localhost:[3000,8080]}")
     private String allowedOriginPatterns;
 
     @Bean
     public CorsFilter corsFilter() {
-        List<String> patterns = Arrays.stream(allowedOriginPatterns.split(","))
+        List<String> patterns = Arrays.stream(allowedOriginPatterns.split(",(?![^\\[]*\\])"))
                 .map(String::trim)
                 .filter(s -> !s.isEmpty())
                 .toList();

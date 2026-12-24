@@ -154,7 +154,7 @@ def _get_api_base_url() -> str:
     """Anthropic 호환 API base URL.
 
     우선순위: env ANTHROPIC_BASE_URL → pipeline.json llm_api_base_url → 공식 기본값.
-    프록시/게이트웨이(예: https://api.clcocloud.com/claude/v1) 사용 시 여기로 라우팅.
+    프록시/게이트웨이(예: https://proxy.example.com/v1) 사용 시 여기로 라우팅.
     뒤에 /messages 가 붙으므로 base는 .../v1 형태(끝 슬래시 제거).
     """
     import os

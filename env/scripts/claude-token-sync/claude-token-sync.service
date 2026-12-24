@@ -1,0 +1,6 @@
+[Unit]
+Description=Copy the host Claude access token to LLM container config dirs
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/python3 %h/.local/bin/claude-token-sync.py

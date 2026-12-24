@@ -147,8 +147,9 @@ LLM 백엔드는 두 가지 중 하나를 선택합니다 (대시보드 설정 �
 # 호스트에 Claude Code(CLI) 설치 후 1회 로그인 → ~/.claude 생성
 claude   # 로그인 진행
 
-# .env 에서 마운트 경로 지정 (기본: /home/<user>/.claude)
-# CLAUDE_HOST_CONFIG_DIR=/home/justant/.claude
+# llm-worker 는 호스트 ~/.claude 를 마운트하지 않는다. env/scripts/claude-token-sync 를 설치하면
+# 전용 폴더(~/.claude-svc/llm-worker)에 단기 토큰이 들어간다.
+# CLAUDE_WORKER_CONFIG_DIR=/home/justant/.claude-svc/llm-worker
 ```
 
 **(B) API 백엔드.** Anthropic API를 직접 호출합니다.
@@ -213,7 +214,7 @@ nano env/.env
 #   MARIADB_ROOT_PASSWORD=...
 #   MARIADB_PASSWORD=...
 #   LLM_BACKEND=cli            # 또는 api
-#   CLAUDE_HOST_CONFIG_DIR=/home/<user>/.claude   # CLI 백엔드
+#   CLAUDE_WORKER_CONFIG_DIR=/home/<user>/.claude-svc/llm-worker   # CLI 백엔드
 #   ANTHROPIC_API_KEY=sk-ant-...                   # API 백엔드
 #   VIDEO_GEN_ENABLED=false    # 비디오 생성 토글
 

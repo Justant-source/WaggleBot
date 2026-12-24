@@ -240,9 +240,12 @@ services:
       CLAUDE_BIN: "claude"
       HOME: "/home/justant"
       # caveman 플러그인(~/.claude 마운트로 함께 로드됨)이 운영 생성물에 켜지지 않게 고정
+      # (지금은 전용 폴더를 쓰므로 플러그인이 없지만 고정값은 유지)
       CAVEMAN_DEFAULT_MODE: "off"
     volumes:
-      - ${CLAUDE_HOST_CONFIG_DIR:-/home/justant/.claude}:/home/justant/.claude
+      # 호스트 ~/.claude 는 마운트하지 않는다. 전용 폴더에는 claude-token-sync 가 넣는
+      # 단기 access token 만 있다(env/scripts/claude-token-sync).
+      - ${CLAUDE_WORKER_CONFIG_DIR:-/home/justant/.claude-svc/llm-worker}:/home/justant/.claude
     healthcheck:
       test: ["CMD", "wget", "-qO-", "http://localhost:8090/healthz"]
       interval: 30s
@@ -278,7 +281,9 @@ services:
       CONFIG_DIR: "/app/config"
       FRONTEND_URL: "http://frontend:3000"
       # 외부 ingest API(/api/external/**) 인증 키 — Again Spring 등 외부 서비스가 X-Api-Key로 전달
-      EXTERNAL_API_KEY: "${EXTERNAL_API_KEY:-change-me-external}"
+      EXTERNAL_API_KEY: "${EXTERNAL_API_KEY:?set in env/.env}"
+      # 브라우저 Origin 허용 목록(CSV). tailnet 주소는 env/.env 의 CORS_ALLOWED_ORIGINS 에 넣는다.
+      APP_CORS_ALLOWED_ORIGINS: "${CORS_ALLOWED_ORIGINS:-http://localhost:[3000,8080],http://127.0.0.1:[3000,8080]}"
 
   frontend:
     build:

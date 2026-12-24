@@ -202,7 +202,7 @@ Again Spring 등 **외부 서비스**가 사연을 WaggleBot 파이프라인(대
 진행 상태를 폴링하기 위한 엔드포인트. `com.wagglebot.config.ExternalApiKeyFilter`가
 `/api/external/**` 전체에 `X-Api-Key` 인증을 강제한다 (그 외 경로는 영향 없음).
 
-**인증:** 헤더 `X-Api-Key: <값>` — 값은 환경변수 `EXTERNAL_API_KEY`(로컬 기본값 `change-me-external`,
+**인증:** 헤더 `X-Api-Key: <값>` — 값은 환경변수 `EXTERNAL_API_KEY`(기본값 없음, 비어 있으면 모두 401,
 Spring 프로퍼티 `app.external.api-key`). 누락·불일치 시 `401 {"error": "...", "status": 401}`.
 
 | Method | Path | 설명 |

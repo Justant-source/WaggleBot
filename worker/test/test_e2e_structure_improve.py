@@ -93,7 +93,7 @@ class TestBuildApiHeaders:
         """프록시/게이트웨이 URL에는 x-api-key + authorization: Bearer 모두 설정돼야 한다."""
         from ai_worker.llm.transport import _build_api_headers
 
-        headers = _build_api_headers("sk-test", "https://api.clcocloud.com/claude/v1")
+        headers = _build_api_headers("sk-test", "https://proxy.example.com/v1")
 
         assert "x-api-key" in headers, "프록시 URL에도 x-api-key가 포함돼야 함"
         assert "authorization" in headers, "프록시 URL에는 authorization이 있어야 함"

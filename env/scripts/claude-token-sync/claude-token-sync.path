@@ -1,0 +1,8 @@
+[Unit]
+Description=Run claude-token-sync when the host Claude login changes
+
+[Path]
+PathChanged=%h/.claude/.credentials.json
+
+[Install]
+WantedBy=paths.target

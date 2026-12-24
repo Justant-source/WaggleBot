@@ -15,7 +15,7 @@ import java.io.IOException;
  * 외부 연동 엔드포인트({@code /api/external/**}) 전용 인증 필터.
  *
  * Again Spring 등 외부 서비스가 X-Api-Key 헤더로 인증한다.
- * 값은 EXTERNAL_API_KEY 환경변수(또는 app.external.api-key) — 로컬 기본값 "change-me-external".
+ * 값은 EXTERNAL_API_KEY 환경변수(또는 app.external.api-key). 기본값은 없고, 비어 있으면 모두 401.
  * 그 외 경로는 그대로 통과시킨다 (기존 크롤러/수신함/에디터 흐름에 영향 없음).
  */
 @Component
@@ -25,7 +25,7 @@ public class ExternalApiKeyFilter extends OncePerRequestFilter {
     private static final String EXTERNAL_PATH_PREFIX = "/api/external/";
     private static final String API_KEY_HEADER = "X-Api-Key";
 
-    @Value("${app.external.api-key:change-me-external}")
+    @Value("${app.external.api-key:}")
     private String expectedApiKey;
 
     @Override
@@ -38,7 +38,7 @@ public class ExternalApiKeyFilter extends OncePerRequestFilter {
         }
 
         String provided = request.getHeader(API_KEY_HEADER);
-        if (provided == null || !provided.equals(expectedApiKey)) {
+        if (expectedApiKey.isBlank() || provided == null || !provided.equals(expectedApiKey)) {
             log.warn("[external] X-Api-Key 인증 실패: path={} remote={}", request.getRequestURI(), request.getRemoteAddr());
             response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
             response.setContentType("application/json");

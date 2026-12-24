@@ -8,7 +8,7 @@ python-dotenv
 httpx>=0.27.0
 docker>=7.0.0  # fish-speech 컨테이너 stop/start 제어 (VRAM 핸드오프, 2026-08-10)
 edge-tts>=6.1.0
-Pillow
+Pillow>=13.0.0
 google-api-python-client
 google-auth-oauthlib
 psutil>=5.9.0

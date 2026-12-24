@@ -18,8 +18,8 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 
 WORKDIR /app
 
-COPY worker/requirements.txt .
-RUN pip install --no-cache-dir --ignore-installed -r requirements.txt
+COPY worker/requirements.txt worker/constraints.txt ./
+RUN pip install --no-cache-dir --ignore-installed -r requirements.txt -c constraints.txt
 
 RUN pip install --no-cache-dir "numpy<2" && \
     pip install --no-cache-dir \

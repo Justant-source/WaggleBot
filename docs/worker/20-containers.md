@@ -193,7 +193,7 @@ TTS는 외부 **Local-TTS 제공자**(`http://local-tts:8500`, Supertonic)에 �
   "llm_backend": "api",
   "llm_model": "haiku",
   "llm_model_overrides": {},
-  "llm_api_base_url": "https://api.clcocloud.com/claude/v1",
+  "llm_api_base_url": "https://api.anthropic.com/v1",
   "llm_prompt_cache": "true",
   "llm_cache_ttl": "5m",
   "comment_voices": "[\"M2\", \"F2\", \"M3\"]",
@@ -355,7 +355,7 @@ MARIADB_PASSWORD=wagglebot
 LLM_BACKEND=cli                            # cli=llm-worker CLI 게이트웨이, api=Anthropic API 직접
 
 # CLI 백엔드 인증 (llm-worker)
-CLAUDE_HOST_CONFIG_DIR=/home/justant/.claude
+CLAUDE_WORKER_CONFIG_DIR=/home/justant/.claude-svc/llm-worker
 
 # API 백엔드 인증 (LLM_BACKEND=api 시 사용. 없으면 credentials.json의 anthropic_api_key)
 ANTHROPIC_API_KEY=sk-ant-...
