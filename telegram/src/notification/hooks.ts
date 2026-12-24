@@ -139,7 +139,7 @@ export class HookServer {
           "Termius 확인 필요",
           `Claude Code가 응답을 기다리고 있습니다.\n${String(payload.data?.description || payload.data?.message || "tmux 세션을 확인하세요.")}`,
           undefined,
-          "claude-code",
+          "claude-wait",
         );
         break;
 

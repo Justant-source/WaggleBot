@@ -331,7 +331,7 @@ graph TD
   DAILY_BRIEF_ENABLED=false
   ```
 - **수신:** 서명 → 사용자 → 만료 → 중복(`data/hub-events.json`) 확인 뒤 202, 처리는 그 뒤에 한다.
-- **발신:** 명령 답은 `interactive`, 알림은 분류 `pipeline`·`claude-code`·`brief`·`lifecycle`.
+- **발신:** 명령 답은 `interactive`, 알림은 분류 `pipeline`·`claude-code`·`claude-wait`(Claude Code 응답 대기)·`brief`·`lifecycle`. 허브가 `held`(아침 리포트로 보류)로 답해도 성공이다.
 - **ASM 마케팅 버튼(`redrive:`/`ignore:`):** 허브가 ASM 으로 직접 보낸다. 이 브리지는 관여하지 않는다.
 - **받는 파일 한도:** 20MB(Telegram 제한). 파일 이름은 마지막 구성요소만 써서 `_request/` 에 저장한다.
 ---
