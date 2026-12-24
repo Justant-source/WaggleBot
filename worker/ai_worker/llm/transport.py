@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import base64
 import json
+import os
 import logging
 from pathlib import Path
 
@@ -400,7 +401,8 @@ def call_llm(
     }
     url = _get_worker_url() + "/v1/invoke"
     try:
-        resp = _session.post(url, json=payload, timeout=(10, timeout + 30))
+        headers = {"Authorization": f"Bearer {os.getenv('LLM_WORKER_TOKEN', '')}"}
+        resp = _session.post(url, json=payload, headers=headers, timeout=(10, timeout + 30))
         resp.raise_for_status()
         data = resp.json()
         return data.get("text", "").strip()

@@ -4,12 +4,12 @@ services:
     image: mariadb:11
     restart: always
     environment:
-      MARIADB_ROOT_PASSWORD: ${MARIADB_ROOT_PASSWORD:-wagglebot_root}
+      MARIADB_ROOT_PASSWORD: ${MARIADB_ROOT_PASSWORD:?set in env/.env}
       MARIADB_DATABASE: wagglebot
       MARIADB_USER: wagglebot
-      MARIADB_PASSWORD: ${MARIADB_PASSWORD:-wagglebot}
+      MARIADB_PASSWORD: ${MARIADB_PASSWORD:?set in env/.env}
     ports:
-      - "3306:3306"
+      - "127.0.0.1:3306:3306"
     volumes:
       - mariadb_data:/var/lib/mysql
     healthcheck:
@@ -33,7 +33,7 @@ services:
       db:
         condition: service_healthy
     environment:
-      DATABASE_URL: mysql+pymysql://wagglebot:${MARIADB_PASSWORD:-wagglebot}@db/wagglebot
+      DATABASE_URL: mysql+pymysql://wagglebot:${MARIADB_PASSWORD:?set in env/.env}@db/wagglebot
       ENABLED_CRAWLERS: ${ENABLED_CRAWLERS:-nate_pann}
       CRAWL_INTERVAL_HOURS: ${CRAWL_INTERVAL_HOURS:-1}
       TELEGRAM_HOOK_URL: ${TELEGRAM_HOOK_URL:-http://telegram-bridge:3847/hook}
@@ -113,13 +113,14 @@ services:
       - /usr/lib/wsl/lib:/usr/lib/wsl/lib:ro
     environment:
       LLM_WORKER_URL: "http://llm-worker:8090"
+      LLM_WORKER_TOKEN: "${LLM_WORKER_TOKEN:?set in env/.env}"
       # LLM 백엔드 api 선택 시 사용. 비우면 config/credentials.json 의 키 사용
       ANTHROPIC_API_KEY: "${ANTHROPIC_API_KEY:-}"
       NVIDIA_VISIBLE_DEVICES: all
       NVIDIA_DRIVER_CAPABILITIES: all
       # WSL2: NVENC 라이브러리 경로
       LD_LIBRARY_PATH: /usr/lib/wsl/lib
-      DATABASE_URL: mysql+pymysql://wagglebot:${MARIADB_PASSWORD:-wagglebot}@db/wagglebot
+      DATABASE_URL: mysql+pymysql://wagglebot:${MARIADB_PASSWORD:?set in env/.env}@db/wagglebot
       MEDIA_DIR: /app/media
       # Local-TTS 제공자(외부 네트워크 local_tts_net, 별칭 local-tts). 토큰은 .env에서만 읽는다.
       TTS_SERVER_URL: "${TTS_SERVER_URL:-http://local-tts:8500}"
@@ -171,7 +172,7 @@ services:
       db:
         condition: service_healthy
     environment:
-      DATABASE_URL: mysql+pymysql://wagglebot:${MARIADB_PASSWORD:-wagglebot}@db/wagglebot
+      DATABASE_URL: mysql+pymysql://wagglebot:${MARIADB_PASSWORD:?set in env/.env}@db/wagglebot
       MONITORING_ENABLED: ${MONITORING_ENABLED:-true}
       HEALTH_CHECK_INTERVAL: ${HEALTH_CHECK_INTERVAL:-300}
       GPU_TEMP_WARNING: ${GPU_TEMP_WARNING:-75}
@@ -227,9 +228,9 @@ services:
     container_name: llm-worker
     restart: unless-stopped
     user: "1000:1000"
-    ports:
-      - "8090:8090"
+    # 포트를 게시하지 않는다: Claude CLI 게이트웨이는 compose 내부망(llm-worker:8090) 전용.
     environment:
+      LLM_WORKER_TOKEN: "${LLM_WORKER_TOKEN:?set in env/.env}"
       LLM_DEFAULT_MODEL: "claude-haiku-4-5-20251001"
       LLM_REPORT_MODEL: "claude-sonnet-4-6"
       LLM_POOL_SIZE: "${LLM_POOL_SIZE:-100}"
@@ -253,7 +254,10 @@ services:
     restart: unless-stopped
     user: "1000:1000"
     ports:
-      - "8080:8080"
+      # 인증 없는 API: 루프백 + docker 호스트 게이트웨이(ASM 의 host.docker.internal)만.
+      # tailnet 접근은 호스트의 `tailscale serve --tcp=8080` 이 담당한다.
+      - "127.0.0.1:8080:8080"
+      - "${DOCKER_HOST_GATEWAY_IP:-172.17.0.1}:8080:8080"
     depends_on:
       db:
         condition: service_healthy
@@ -267,7 +271,7 @@ services:
     environment:
       SPRING_DATASOURCE_URL: "jdbc:mariadb://db:3306/wagglebot"
       SPRING_DATASOURCE_USERNAME: "wagglebot"
-      SPRING_DATASOURCE_PASSWORD: "${MARIADB_PASSWORD:-wagglebot}"
+      SPRING_DATASOURCE_PASSWORD: "${MARIADB_PASSWORD:?set in env/.env}"
       MEDIA_DIR: "/app/media"
       CONFIG_DIR: "/app/config"
       FRONTEND_URL: "http://frontend:3000"
@@ -280,7 +284,8 @@ services:
     restart: unless-stopped
     user: "1000:1000"
     ports:
-      - "3000:3000"
+      # 인증 없는 관리 화면: 루프백만. tailnet 접근은 `tailscale serve --tcp=3000`.
+      - "127.0.0.1:3000:3000"
     depends_on:
       - backend
     environment:
@@ -307,8 +312,9 @@ services:
       llm-worker:
         condition: service_healthy
     environment:
-      DATABASE_URL: "mysql+pymysql://wagglebot:${MARIADB_PASSWORD:-wagglebot}@db/wagglebot"
+      DATABASE_URL: "mysql+pymysql://wagglebot:${MARIADB_PASSWORD:?set in env/.env}@db/wagglebot"
       LLM_WORKER_URL: "http://llm-worker:8090"
+      LLM_WORKER_TOKEN: "${LLM_WORKER_TOKEN:?set in env/.env}"
       # LLM 백엔드 api 선택 시 사용. 비우면 config/credentials.json 의 키 사용
       ANTHROPIC_API_KEY: "${ANTHROPIC_API_KEY:-}"
       # Local-TTS 제공자(대시보드 미리듣기, 외부 네트워크 local_tts_net, 별칭 local-tts). 토큰은 .env에서만 읽는다.

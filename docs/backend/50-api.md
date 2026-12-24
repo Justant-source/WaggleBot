@@ -16,6 +16,8 @@
 
 ## llm-worker API (:8090)
 
+**인증:** `/healthz` 외 요청은 `Authorization: Bearer $LLM_WORKER_TOKEN` 필수(없거나 틀리면 401).
+
 ### POST /v1/invoke
 
 LLM 호출. Python `call_llm()` 함수가 이 엔드포인트를 사용.

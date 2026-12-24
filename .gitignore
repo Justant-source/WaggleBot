@@ -69,3 +69,5 @@ backend/build/
 worker/venv/
 worker/__pycache__/
 .git/
+
+env/.env.bak*

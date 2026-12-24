@@ -61,10 +61,18 @@ public class ClaudeService {
         cmd.add("--print");
         cmd.add("--model");
         cmd.add(model);
+        // 텍스트 생성 전용: 내장 도구·MCP·사용자 설정(훅·플러그인·권한)을 모두 끈다.
+        cmd.add("--tools");
+        cmd.add("");
+        cmd.add("--strict-mcp-config");
+        cmd.add("--setting-sources");
+        cmd.add("");
         if (Boolean.TRUE.equals(jsonMode)) {
             cmd.add("--output-format");
             cmd.add("json");
         }
+        // "-" 로 시작하는 프롬프트가 CLI 옵션으로 해석되지 않게 한다.
+        cmd.add("--");
         cmd.add(prompt);
 
         ProcessBuilder pb = new ProcessBuilder(cmd);

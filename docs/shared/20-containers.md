@@ -116,6 +116,7 @@ graph TD
 ### db (MariaDB 11)
 - **역할:** 중앙 영속성 저장소
 - **포트:** `3306`
+- **게시 범위:** `127.0.0.1` 만. 비밀번호는 `env/.env` 필수(기본값 없음).
 - **볼륨:** `mariadb_data:/var/lib/mysql` (named volume, 영구)
 - **헬스체크:** `mariadb-admin ping` (10s interval, 5회 retry)
 - **환경변수:** `MARIADB_DATABASE=wagglebot`, `MARIADB_USER=wagglebot`
@@ -127,6 +128,7 @@ graph TD
 - **역할:** Claude CLI subprocess 게이트웨이. Python ai_worker의 모든 LLM 호출을 처리
 - **소스:** `worker/llm/` (완전 구현)
 - **포트:** `8090`
+- **접근 제어:** 호스트에 게시하지 않는다(compose 내부망 전용). `/healthz` 외 요청은 `Authorization: Bearer $LLM_WORKER_TOKEN` 필수. Claude CLI 는 도구·MCP·사용자 설정 없이 실행한다.
 - **사용자:** `uid:gid = 1000:1000` (호스트 justant 사용자와 동일, 파일 소유권 유지)
 - **HOME 환경변수:** `/home/justant` (Claude CLI 인증 토큰 관리 경로)
 - **중요 볼륨:** `~/.claude:/home/justant/.claude` — Claude CLI 구독 인증 (host justant 사용자 소유 유지)
@@ -250,6 +252,7 @@ graph TD
 - **역할:** REST API 서버, Job 큐 관리, 대시보드 백엔드
 - **소스:** `backend/` (완전 구현)
 - **포트:** `8080`
+- **게시 범위:** `127.0.0.1` 과 docker 호스트 게이트웨이(`172.17.0.1`). tailnet 은 `tailscale serve --bg --tcp=8080 tcp://127.0.0.1:8080`.
 - **볼륨:** `../config:/app/config`, `../assets/media:/app/media`
 - **환경변수:**
   ```
@@ -266,6 +269,7 @@ graph TD
 - **역할:** 관리자 대시보드 UI
 - **소스:** `frontend/` (완전 구현, 7개 어드민 페이지 운영 중)
 - **포트:** `3000`
+- **게시 범위:** `127.0.0.1` 만. tailnet 은 `tailscale serve --bg --tcp=3000 tcp://127.0.0.1:3000`.
 - **라우트 구조:**
   ```
   /admin/inbox        수신함 (COLLECTED 게시글)
